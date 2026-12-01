@@ -21,7 +21,7 @@ export const en = {
     signOut: "Sign out",
   },
   hero: {
-    badge: "DIGITAL CELEBRATIONS",
+    badge: "WEDDING SEASON 2026 • DIGITAL INVITATIONS",
     l1: "Your Invitation.",
     l2: "Your Story.",
     l3: "Beautifully Online.",

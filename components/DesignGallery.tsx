@@ -2,9 +2,10 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, ArrowRight } from "lucide-react";
+import { Heart, ArrowRight, Sparkles } from "lucide-react";
 import { CATALOG } from "@/lib/catalog";
 import { Reveal } from "./Reveal";
+import MehfillAura from "./effects/MehfillAura";
 
 const CATEGORIES = [
   { id: "all", label: "All Designs (9)" },
@@ -86,17 +87,22 @@ export default function DesignGallery() {
   });
 
   return (
-    <section id="designs" className="relative py-14 sm:py-20 md:py-24 overflow-hidden bg-[#faf6f0]">
+    <section id="designs" className="relative pt-10 sm:pt-14 md:pt-16 pb-16 sm:pb-20 md:pb-24 overflow-hidden bg-gradient-to-b from-[#faf6f0] via-[#fdf9f3] to-[#faf6f0]">
+      <MehfillAura variant="hero" className="opacity-45" />
       <div className="relative mx-auto max-w-7xl px-3 sm:px-6 md:px-8">
         
         {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 sm:gap-5 px-1 sm:px-0">
           <Reveal className="max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-terracotta/10 border border-terracotta/20 px-3 py-1 text-[10.5px] font-bold tracking-[0.16em] uppercase text-terracotta mb-2.5">
+              <Sparkles className="h-3 w-3" />
+              <span>Wedding Season Collection</span>
+            </div>
             <h2 className="font-serif font-normal text-2xl sm:text-4xl md:text-5xl text-[#2b2118] tracking-tight leading-tight">
-              Popular invitation websites
+              Popular wedding &amp; invitation websites
             </h2>
             <p className="mt-1.5 sm:mt-2 text-[12.5px] sm:text-[14.5px] text-charcoal/70 leading-relaxed max-w-xl">
-              Open any design to see the real invitation, with the reply form working, before you pay.
+              Open any live shaadi, Nikah, or celebration demo with music, maps &amp; working RSVP before you pay.
             </p>
           </Reveal>
 

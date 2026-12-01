@@ -18,7 +18,7 @@ type Petal = {
   depth: number;
 };
 
-const LIGHT_COLORS = ["#C9A86A", "#E8D5A8", "#D9BE8C", "#B96A4B", "#E5C98F"];
+const LIGHT_COLORS = ["#C9A86A", "#E8D5A8", "#E5A95E", "#B96A4B", "#D98880", "#E5C98F"];
 const DARK_COLORS = ["#C9A86A", "#E8D5A8", "#9a7a45"];
 
 export default function PetalFall({

@@ -6,7 +6,6 @@ import { canonical } from "@/lib/seo";
 
 // Below-the-fold sections are code-split so the initial bundle stays lean.
 // They still server-render (ssr: true); only the client JS is deferred.
-const CinematicExperience = dynamic(() => import("@/components/CinematicExperience"));
 const DesignGallery = dynamic(() => import("@/components/DesignGallery"));
 const HowItWorks = dynamic(() => import("@/components/HowItWorks"));
 const Occasions = dynamic(() => import("@/components/Occasions"));
@@ -59,7 +58,6 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }} />
       <Navbar />
       <Hero />
-      <CinematicExperience />
       <DesignGallery />
       <HowItWorks />
       <Occasions />

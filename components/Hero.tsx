@@ -43,12 +43,12 @@ export default function Hero() {
   };
 
   return (
-    <section id="top" ref={ref} onMouseMove={onMove} className="relative overflow-hidden pt-28 md:pt-36 pb-16 md:pb-24">
-      {/* Ambient background glows */}
+    <section id="top" ref={ref} onMouseMove={onMove} className="relative overflow-hidden pt-28 md:pt-36 pb-8 md:pb-12">
+      {/* Ambient wedding season background glows */}
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-20 -right-20 h-[260px] w-[260px] rounded-full bg-champagne/20 blur-[80px] md:-top-32 md:-right-32 md:h-[480px] md:w-[480px] md:blur-[120px]" />
+        <div className="absolute -top-20 -right-20 h-[260px] w-[260px] rounded-full bg-champagne/25 blur-[80px] md:-top-32 md:-right-32 md:h-[480px] md:w-[480px] md:blur-[120px]" />
         <div className="absolute top-1/3 -left-24 h-[240px] w-[240px] rounded-full bg-terracotta/15 blur-[80px] md:-left-40 md:h-[420px] md:w-[420px] md:blur-[120px]" />
-        <div className="absolute bottom-0 right-1/3 h-[200px] w-[280px] rounded-full bg-sage/20 blur-[70px] md:h-[300px] md:w-[500px] md:blur-[100px]" />
+        <div className="absolute bottom-0 right-1/3 h-[200px] w-[280px] rounded-full bg-amber-500/10 blur-[70px] md:h-[300px] md:w-[500px] md:blur-[100px]" />
       </div>
 
       <MehfillAura variant="hero" />
@@ -236,10 +236,10 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* Marquee ticker with occasions */}
-      <div className="relative mt-16 md:mt-20 border-y hairline bg-cream/60 py-4 overflow-hidden">
-        <div className="marquee-track flex w-max whitespace-nowrap gap-10 font-serif text-lg md:text-xl italic text-charcoal/60">
-          {Array(2).fill(["Weddings", "Nikah", "Haldi", "Mehndi", "Anand Karaj", "Birthdays", "Engagements", "Anniversaries", "Baby Showers", "Housewarming", "Walima", "Sangeet", "Reception"].join("  •  ")).map((s, i) => (
+      {/* Marquee ticker with wedding season occasions */}
+      <div className="relative mt-12 md:mt-14 border-y hairline bg-gradient-to-r from-cream/70 via-champagne/10 to-cream/70 py-3.5 overflow-hidden">
+        <div className="marquee-track flex w-max whitespace-nowrap gap-10 font-serif text-lg md:text-xl italic text-charcoal/70">
+          {Array(2).fill(["✦ Shubh Vivah", "Nikah & Walima", "Haldi & Mehndi", "Sangeet Night", "Royal Baraat", "Anand Karaj", "Ring Ceremony", "Grand Reception", "Shaadi Season 2026"].join("  •  ")).map((s, i) => (
             <span key={i} className="pr-10">{s}  • </span>
           ))}
         </div>
