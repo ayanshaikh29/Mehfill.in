@@ -25,7 +25,7 @@ export const en = {
     l1: "Your Invitation.",
     l2: "Your Story.",
     l3: "Beautifully Online.",
-    sub: "Choose your favourite design, personalise every detail, and share your beautiful digital invitation with everyone you love.",
+    sub: "Choose your favourite design, personalise every detail — get interactive digital wedding invitation websites along with cinematic WhatsApp video invitations.",
     ctaPrimary: "Explore Invitations",
     ctaSecondary: "See How It Works",
     trust1: "Mobile-friendly",

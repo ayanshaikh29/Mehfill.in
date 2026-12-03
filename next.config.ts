@@ -70,6 +70,18 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      // Static demo sites (/site-1..9) are framed inside the same-origin
+      // iPhone mockup viewer (/demo/[slug]). Override DENY with SAMEORIGIN.
+      ...["site-1", "site-2", "site-3", "site-4", "site-5", "site-6", "site-7", "site-8", "site-9"].flatMap((s) => [
+        {
+          source: `/${s}`,
+          headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }],
+        },
+        {
+          source: `/${s}/:path*`,
+          headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }],
+        },
+      ]),
       {
         source: "/api/:path*",
         headers: [
@@ -120,33 +132,23 @@ const nextConfig: NextConfig = {
     ];
   },
   async rewrites() {
-    return [
-      // Static demo sites live as plain files in public/site-N/.
-      // Explicit rewrites so they resolve on localhost (next dev does not
-      // serve directory index.html) as well as on Vercel production.
-      { source: "/site-1", destination: "/site-1/index.html" },
-      { source: "/site-1/", destination: "/site-1/index.html" },
-      { source: "/site-2", destination: "/site-2/index.html" },
-      { source: "/site-2/", destination: "/site-2/index.html" },
-      { source: "/site-3", destination: "/site-3/index.html" },
-      { source: "/site-3/", destination: "/site-3/index.html" },
-      { source: "/site-4", destination: "/site-4/index.html" },
-      { source: "/site-4/", destination: "/site-4/index.html" },
-      { source: "/site-5", destination: "/site-5/index.html" },
-      { source: "/site-5/", destination: "/site-5/index.html" },
-      { source: "/site-6", destination: "/site-6/index.html" },
-      { source: "/site-6/", destination: "/site-6/index.html" },
-      { source: "/site-7", destination: "/site-7/index.html" },
-      { source: "/site-7/", destination: "/site-7/index.html" },
-      { source: "/site-8", destination: "/site-8/index.html" },
-      { source: "/site-8/", destination: "/site-8/index.html" },
-      { source: "/site-9", destination: "/site-9/index.html" },
-      { source: "/site-9/", destination: "/site-9/index.html" },
-      {
-        source: "/security.txt",
-        destination: "/.well-known/security.txt",
-      },
-    ];
+    return {
+      beforeFiles: [
+        // Direct /site-1..9 visits open inside the smooth iPhone mockup viewer (/demo/site-N).
+        // Runs in beforeFiles so public/site-N directory doesn't bypass the rewrite;
+        // the viewer's iframe loads /site-N/index.html directly.
+        ...["site-1", "site-2", "site-3", "site-4", "site-5", "site-6", "site-7", "site-8", "site-9"].flatMap((s) => [
+          { source: `/${s}`, destination: `/demo/${s}` },
+          { source: `/${s}/`, destination: `/demo/${s}` },
+        ]),
+      ],
+      afterFiles: [
+        {
+          source: "/security.txt",
+          destination: "/.well-known/security.txt",
+        },
+      ],
+    };
   },
 };
 

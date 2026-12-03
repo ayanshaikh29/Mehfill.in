@@ -68,9 +68,7 @@ export default function ShowcaseCard({ s, index }: { s: Showcase; index: number 
 
             <div className="mt-3 flex flex-col gap-2 pt-1 border-t border-white/15">
               <a
-                href={s.url}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={`/demo/${encodeURIComponent(s.catalogSlug || s.slug)}`}
                 className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-white/95 backdrop-blur-md py-2 text-[11.5px] font-bold text-charcoal hover:bg-white shadow transition-all hover:scale-[1.02]"
               >
                 <span>Open Live Demo</span>

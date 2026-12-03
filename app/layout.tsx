@@ -178,6 +178,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${serif.variable} ${sans.variable} ${devanagari.variable} ${nastaliq.variable}`}
     >
       <head>
@@ -185,12 +186,9 @@ export default function RootLayout({
         <meta name="theme-color" content="#FDF9F3" />
         {/* Apply the stored language before first paint so RTL (Urdu) never
             flashes LTR. Kept tiny and dependency-free. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "(function(){try{var m=document.cookie.match(/(?:^|;\\s*)mf_locale=([a-z]{2})/);var l=m&&m[1]||null;if(!l){l=localStorage.getItem('mf_locale')}if(l==='hi'||l==='mr'||l==='ur'){document.documentElement.lang=l;if(l==='ur'){document.documentElement.dir='rtl'}}}catch(e){}})();",
-          }}
-        />
+        <Script id="locale-init" strategy="beforeInteractive">
+          {`(function(){try{var m=document.cookie.match(/(?:^|;\\s*)mf_locale=([a-z]{2})/);var l=m&&m[1]||null;if(!l){l=localStorage.getItem('mf_locale')}if(l==='hi'||l==='mr'||l==='ur'){document.documentElement.lang=l;if(l==='ur'){document.documentElement.dir='rtl'}}}catch(e){}})();`}
+        </Script>
         <meta httpEquiv="Content-Security-Policy" content={[
           "default-src 'self'",
           // NOTE: only services actually used are allowlisted. Razorpay checkout
@@ -210,10 +208,22 @@ export default function RootLayout({
           "upgrade-insecure-requests",
         ].join("; ")} />
         <link rel="security.txt" href="/.well-known/security.txt" />
-        {/* NOTE: no <link rel="preload"> for videos or images here.
-            next/image `priority` emits exactly one preload for the real LCP
-            image. The intro film is deferred until after first paint
-            (see IntroReveal) so it never blocks LCP. */}
+        {/* Preload the appropriate intro video immediately so playback starts
+            instantly without waiting for React hydration. */}
+        <link
+          rel="preload"
+          as="video"
+          href="/intro-desktop-opt.mp4"
+          type="video/mp4"
+          media="(min-width: 768px)"
+        />
+        <link
+          rel="preload"
+          as="video"
+          href="/intro-mobile-opt.mp4"
+          type="video/mp4"
+          media="(max-width: 767px)"
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
@@ -225,6 +235,7 @@ export default function RootLayout({
             <a href="#main-content" className="skip-link">Skip to main content</a>
             <SmoothScrollLoader />
             <VisitTracker />
+            <IntroReveal />
             <LaunchGate>
               <div id="main-content" tabIndex={-1}>
                 {children}
@@ -232,7 +243,6 @@ export default function RootLayout({
             </LaunchGate>
             <CookieNotice />
             <PostLaunch>
-              <IntroReveal />
               <WhatsAppFloat />
               <SupportWidget />
             </PostLaunch>

@@ -7,13 +7,13 @@ import EmailLink from "./EmailLink";
 import { useT } from "./i18n/I18nProvider";
 
 const DEMOS = [
-  { href: "/site-1", label: "Emerald Nikah" },
-  { href: "/site-2", label: "Rose Nikah" },
-  { href: "/site-3", label: "Royal Wedding" },
-  { href: "/site-4", label: "Cinematic Wedding" },
-  { href: "/site-5", label: "Reception" },
-  { href: "/site-6", label: "Garden Wedding" },
-  { href: "/site-7", label: "Royal Mandap" },
+  { href: "/demo/site-1", label: "Emerald Nikah" },
+  { href: "/demo/site-2", label: "Rose Nikah" },
+  { href: "/demo/site-3", label: "Royal Wedding" },
+  { href: "/demo/site-4", label: "Cinematic Wedding" },
+  { href: "/demo/site-5", label: "Reception" },
+  { href: "/demo/site-6", label: "Garden Wedding" },
+  { href: "/demo/site-7", label: "Royal Mandap" },
 ];
 
 export default function Footer() {

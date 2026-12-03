@@ -2,10 +2,11 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, ArrowRight, Sparkles } from "lucide-react";
+import { Heart, ArrowRight, Sparkles, Globe, Film, Pause, Play } from "lucide-react";
 import { CATALOG } from "@/lib/catalog";
 import { Reveal } from "./Reveal";
 import MehfillAura from "./effects/MehfillAura";
+import EndlessMarqueeTrack from "./EndlessMarqueeTrack";
 
 const CATEGORIES = [
   { id: "all", label: "All Designs (9)" },
@@ -19,6 +20,9 @@ const CATEGORIES = [
 
 export default function DesignGallery() {
   const [activeCategory, setActiveCategory] = useState("all");
+  const [activeMode, setActiveMode] = useState<"website" | "video">("website");
+  const [highlightWebsite, setHighlightWebsite] = useState(false);
+  const [paused, setPaused] = useState(false);
 
   // Wishlist heart state (persisted to localStorage)
   const [liked, setLiked] = useState<Set<string>>(() => new Set());
@@ -49,14 +53,24 @@ export default function DesignGallery() {
     });
   };
 
+  const handleModeClick = (mode: "website" | "video") => {
+    setActiveMode(mode);
+    if (mode === "website") {
+      const el = document.getElementById("designs");
+      el?.scrollIntoView({ behavior: "smooth", block: "start" });
+      setHighlightWebsite(true);
+      setTimeout(() => setHighlightWebsite(false), 1800);
+    } else {
+      const el = document.getElementById("video-invitations");
+      el?.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.dispatchEvent(new CustomEvent("mehfill:highlight-videos"));
+    }
+  };
+
   const filteredTemplates = CATALOG.filter((tpl) => {
     if (activeCategory === "all") return true;
-    if (activeCategory === "recommended") {
-      return tpl.badge === "Recommended";
-    }
-    if (activeCategory === "latest") {
-      return tpl.badge === "Latest";
-    }
+    if (activeCategory === "recommended") return tpl.badge === "Recommended";
+    if (activeCategory === "latest") return tpl.badge === "Latest";
     if (activeCategory === "wedding") {
       return (
         tpl.slug === "royal-floral-garden" ||
@@ -86,11 +100,25 @@ export default function DesignGallery() {
     return true;
   });
 
+  // Ensure each half of the marquee is wide enough so -50% loops seamlessly
+  const baseList =
+    filteredTemplates.length >= 4
+      ? filteredTemplates
+      : Array.from(
+          { length: Math.ceil(4 / Math.max(1, filteredTemplates.length)) },
+          () => filteredTemplates
+        ).flat();
+  const marqueeItems = [...baseList, ...baseList];
+
   return (
-    <section id="designs" className="relative pt-10 sm:pt-14 md:pt-16 pb-16 sm:pb-20 md:pb-24 overflow-hidden bg-gradient-to-b from-[#faf6f0] via-[#fdf9f3] to-[#faf6f0]">
+    <section
+      id="designs"
+      className={`scroll-mt-24 relative pt-10 sm:pt-14 md:pt-16 pb-16 sm:pb-20 md:pb-24 overflow-hidden bg-gradient-to-b from-[#faf6f0] via-[#fdf9f3] to-[#faf6f0] transition-all duration-500 ${
+        highlightWebsite ? "ring-2 ring-inset ring-terracotta/50 bg-[#fdf3e7]" : ""
+      }`}
+    >
       <MehfillAura variant="hero" className="opacity-45" />
       <div className="relative mx-auto max-w-7xl px-3 sm:px-6 md:px-8">
-        
         {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 sm:gap-5 px-1 sm:px-0">
           <Reveal className="max-w-2xl">
@@ -117,29 +145,86 @@ export default function DesignGallery() {
           </Reveal>
         </div>
 
-        {/* Category Filter Pills */}
-        <div className="mt-5 sm:mt-6 flex flex-wrap items-center gap-1.5 sm:gap-2.5 px-1 sm:px-0">
-          {CATEGORIES.map((cat) => (
+        {/* Website vs Video Invitations Switcher */}
+        <div className="mt-5 sm:mt-6 px-1 sm:px-0">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#e3d9cd] bg-white/90 p-1.5 shadow-sm">
             <button
-              key={cat.id}
-              onClick={() => setActiveCategory(cat.id)}
-              className={`rounded-full px-3 py-1 sm:px-4 sm:py-1.5 text-[11px] sm:text-[12.5px] font-semibold transition-all ${
-                activeCategory === cat.id
-                  ? "bg-charcoal text-white shadow-sm scale-[1.02]"
-                  : "bg-white/80 border border-[#e3d9cd] text-charcoal/70 hover:bg-white hover:text-charcoal"
+              type="button"
+              onClick={() => handleModeClick("website")}
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-[13px] font-bold transition-all ${
+                activeMode === "website"
+                  ? "bg-charcoal text-ivory shadow-sm"
+                  : "text-charcoal/70 hover:text-charcoal hover:bg-charcoal/5"
               }`}
             >
-              {cat.label}
+              <Globe className="h-3.5 w-3.5 text-champagne" />
+              <span>Website Invitations</span>
             </button>
-          ))}
+            <button
+              type="button"
+              onClick={() => handleModeClick("video")}
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-[13px] font-bold transition-all ${
+                activeMode === "video"
+                  ? "bg-[#822433] text-white shadow-sm"
+                  : "text-charcoal/70 hover:text-charcoal hover:bg-charcoal/5"
+              }`}
+            >
+              <Film className="h-3.5 w-3.5 text-terracotta" />
+              <span>Video Invitations</span>
+            </button>
+          </div>
         </div>
 
-        {/* ── Back-to-Back Template Rows (2 Columns on Mobile, 3 Columns on Desktop) ── */}
-        <div className="mt-7 sm:mt-10 grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6 lg:gap-8 justify-items-center">
-          {filteredTemplates.map((tpl, i) => (
+        {/* Category Filter Pills + Pause/Resume Pill */}
+        <div className="mt-4 sm:mt-5 flex flex-wrap items-center justify-between gap-3 px-1 sm:px-0">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => setActiveCategory(cat.id)}
+                className={`rounded-full px-3 py-1 sm:px-4 sm:py-1.5 text-[11px] sm:text-[12.5px] font-semibold transition-all ${
+                  activeCategory === cat.id
+                    ? "bg-charcoal text-white shadow-sm scale-[1.02]"
+                    : "bg-white/80 border border-[#e3d9cd] text-charcoal/70 hover:bg-white hover:text-charcoal"
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setPaused((p) => !p)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#e3d9cd] bg-white px-3.5 py-1.5 text-[11px] font-bold text-charcoal/75 hover:text-charcoal shadow-sm transition-all shrink-0"
+          >
+            {paused ? (
+              <>
+                <Play className="h-3 w-3 text-[#822433] fill-[#822433]" />
+                <span>Resume Scroll</span>
+              </>
+            ) : (
+              <>
+                <Pause className="h-3 w-3 text-terracotta" />
+                <span>Tap Card to Pause</span>
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* ── Endless Repeating Marquee (Tap to Pause & Reveal Slide Controls) ── */}
+      <div className="mt-7 sm:mt-10">
+        <EndlessMarqueeTrack
+          paused={paused}
+          onTogglePause={() => setPaused((p) => !p)}
+          fadeFromClass="from-[#faf6f0]"
+          resetKey={activeCategory}
+        >
+          {marqueeItems.map((tpl, i) => (
             <article
-              key={tpl.slug}
-              className="w-full max-w-[340px] bg-white rounded-2xl sm:rounded-[1.75rem] p-2 sm:p-3.5 md:p-4 border border-[#e7ddcf] shadow-[0_2px_12px_rgba(35,22,12,0.04)] sm:shadow-[0_4px_20px_rgba(35,22,12,0.05)] hover:shadow-[0_14px_34px_rgba(35,22,12,0.12)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col group"
+              key={`${tpl.slug}-${i}`}
+              className="shrink-0 w-[210px] sm:w-[285px] lg:w-[310px] bg-white rounded-2xl sm:rounded-[1.75rem] p-2 sm:p-3.5 md:p-4 border border-[#e7ddcf] shadow-[0_2px_12px_rgba(35,22,12,0.04)] sm:shadow-[0_4px_20px_rgba(35,22,12,0.05)] hover:shadow-[0_14px_34px_rgba(35,22,12,0.12)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col group"
             >
               {/* Inner Image Container (9 / 15.5 vertical aspect ratio) */}
               <div className="relative w-full aspect-[9/15.5] rounded-xl sm:rounded-[1.25rem] overflow-hidden bg-[#f0eae1]">
@@ -148,8 +233,8 @@ export default function DesignGallery() {
                   alt={`${tpl.name} — wedding invitation website preview`}
                   fill
                   priority={i < 4}
-                  sizes="(max-width: 640px) 190px, (max-width: 1024px) 340px, 340px"
-                  quality={88}
+                  sizes="(max-width: 640px) 210px, 310px"
+                  quality={85}
                   className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.05]"
                 />
 
@@ -194,7 +279,6 @@ export default function DesignGallery() {
               {/* Card Details Area */}
               <div className="pt-2 sm:pt-3.5 pb-0.5 sm:pb-1 flex flex-col flex-1 justify-between">
                 <div>
-                  {/* Title & Price Row */}
                   <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-1.5">
                     <h3 className="font-serif font-semibold text-[11px] sm:text-[14px] text-charcoal line-clamp-1">
                       {tpl.name}
@@ -209,7 +293,6 @@ export default function DesignGallery() {
                     </div>
                   </div>
 
-                  {/* Sub-Tagline / Theme Palette description */}
                   <p className="mt-0.5 text-[9.5px] sm:text-[11.5px] text-charcoal/55 line-clamp-1">
                     {tpl.tagline}
                   </p>
@@ -217,16 +300,16 @@ export default function DesignGallery() {
 
                 {/* Bottom Action Buttons (LIVE DEMO & BUY NOW) */}
                 <div className="mt-2 sm:mt-3.5 grid grid-cols-2 gap-1 sm:gap-2 pt-1.5 sm:pt-2 border-t border-[#f2ebe0]">
-                  <a
-                    href={tpl.demoUrl || "/templates"}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <Link
+                    href={`/demo/${tpl.slug}`}
+                    onClick={(e) => e.stopPropagation()}
                     className="inline-flex items-center justify-center rounded-full border border-charcoal/20 bg-white hover:bg-charcoal/[0.04] py-1 sm:py-2 text-[8px] sm:text-[10.5px] font-bold tracking-wider text-charcoal uppercase transition-all active:scale-95 text-center"
                   >
                     DEMO
-                  </a>
+                  </Link>
                   <Link
                     href={`/dashboard?template=${encodeURIComponent(tpl.slug)}`}
+                    onClick={(e) => e.stopPropagation()}
                     className="inline-flex items-center justify-center rounded-full bg-[#822433] hover:bg-[#6c1d29] py-1 sm:py-2 text-[8px] sm:text-[10.5px] font-bold tracking-wider text-white uppercase shadow-sm transition-all hover:scale-[1.02] active:scale-95 text-center"
                   >
                     BUY NOW
@@ -235,15 +318,14 @@ export default function DesignGallery() {
               </div>
             </article>
           ))}
-        </div>
+        </EndlessMarqueeTrack>
+      </div>
 
-        {/* Bottom Call to Action strip */}
-        <div className="mt-14 text-center">
-          <p className="text-[12.5px] tracking-[0.2em] uppercase font-bold text-charcoal/45">
-            Preview any design live → personalize with your details → share seamlessly via WhatsApp
-          </p>
-        </div>
-
+      {/* Bottom Call to Action strip */}
+      <div className="relative mx-auto max-w-7xl px-3 sm:px-6 md:px-8 mt-10 text-center">
+        <p className="text-[11px] sm:text-[12.5px] tracking-[0.18em] uppercase font-bold text-charcoal/45">
+          Preview any design live → personalize with your details → share seamlessly via WhatsApp
+        </p>
       </div>
     </section>
   );

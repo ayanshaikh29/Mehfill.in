@@ -134,15 +134,13 @@ export default function PhoneDemoCard({ template, index, priority = false }: Pho
 
               {/* Action Buttons directly on phone hover / bottom */}
               <div className="mt-3.5 flex flex-col gap-2 pt-1 border-t border-white/15">
-                <a
-                  href={tpl.demoUrl || "/templates"}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href={`/demo/${tpl.slug}`}
                   className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-white/95 backdrop-blur-md py-2 text-[11.5px] font-bold text-charcoal hover:bg-white shadow-md transition-all hover:scale-[1.02]"
                 >
                   <Eye className="h-3.5 w-3.5 text-terracotta" />
                   Preview Live Demo
-                </a>
+                </Link>
                 <Link
                   href={`/dashboard?template=${encodeURIComponent(tpl.slug)}`}
                   className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-terracotta py-2 text-[11.5px] font-bold text-white hover:bg-terracotta-deep shadow-md transition-all hover:scale-[1.02]"

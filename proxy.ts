@@ -14,6 +14,14 @@ export async function proxy(request: NextRequest) {
     url.host = "mehfill.in";
     return NextResponse.redirect(url, 301);
   }
+  // Direct /site-1..9 visits always render inside the iPhone mockup viewer
+  // (/demo/site-N), while /site-N/index.html passes through for the iframe.
+  const siteMatch = request.nextUrl.pathname.match(/^\/(site-[1-9])\/?$/);
+  if (siteMatch) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/demo/${siteMatch[1]}`;
+    return NextResponse.rewrite(url);
+  }
   // NOTE: no http->https upgrade here — the platform (Vercel + HSTS) already
   // forces HTTPS. An x-forwarded-proto check causes infinite redirect loops
   // behind proxies that forward internal http with the header intact.

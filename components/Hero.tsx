@@ -1,17 +1,18 @@
 "use client";
 import Link from "next/link";
-import Image from "next/image";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
-import { ArrowRight, Sparkles, Volume2, ShieldCheck, Heart } from "lucide-react";
+import { ArrowRight, Sparkles, Volume2, VolumeX, ShieldCheck, Heart } from "lucide-react";
 import MehfillAura from "./effects/MehfillAura";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "./i18n/I18nProvider";
 
 export default function Hero() {
   const ref = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const reduce = useReducedMotion();
   const t = useT();
   const [finePointer, setFinePointer] = useState(false);
+  const [muted, setMuted] = useState(true);
 
   useEffect(() => {
     const mq = window.matchMedia("(pointer: fine)");
@@ -27,12 +28,15 @@ export default function Hero() {
   const sx = useSpring(mx, { stiffness: 60, damping: 18 });
   const sy = useSpring(my, { stiffness: 60, damping: 18 });
 
-  const phoneX = useTransform(sx, [-0.5, 0.5], [-12, 12]);
-  const phoneY = useTransform(sy, [-0.5, 0.5], [-8, 8]);
-  const floatX1 = useTransform(sx, [-0.5, 0.5], [16, -16]);
-  const floatY1 = useTransform(sy, [-0.5, 0.5], [12, -12]);
-  const floatX2 = useTransform(sx, [-0.5, 0.5], [-18, 18]);
-  const floatY2 = useTransform(sy, [-0.5, 0.5], [-14, 14]);
+  const phoneX = useTransform(sx, [-0.5, 0.5], [-10, 10]);
+  const phoneY = useTransform(sy, [-0.5, 0.5], [-7, 7]);
+
+  const toggleSound = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = !v.muted;
+    setMuted(v.muted);
+  };
 
   const onMove = (e: React.MouseEvent) => {
     if (!enableParallax) return;
@@ -132,103 +136,81 @@ export default function Hero() {
               <div className="h-6 w-6 rounded-full bg-rose-500/10 flex items-center justify-center text-rose-500">
                 <Heart className="h-3.5 w-3.5 fill-rose-500" />
               </div>
-              <span className="text-[12px] font-bold text-charcoal">Couture Templates</span>
+              <span className="text-[12px] font-bold text-charcoal">Website + Video Invitations</span>
             </div>
           </motion.div>
         </div>
 
-        {/* Right Column: Clean Single iPhone Mockup with Floating Elements */}
-        <div className="relative mx-auto w-full max-w-[440px] flex items-center justify-center py-6">
+        {/* Right Column: Natural Titanium iPhone 15 Pro Mockup with Full-Screen Video Invitation */}
+        <div className="relative mx-auto w-full max-w-[380px] flex items-center justify-center py-4">
           <motion.div
             style={enableParallax ? { x: phoneX, y: phoneY } : undefined}
             className="relative z-10 w-full flex justify-center"
           >
-            {/* ── Single iPhone Mockup (Clean single frame without duplication) ── */}
             <motion.div
-              initial={{ opacity: 0, y: 40, scale: 0.96 }}
+              initial={{ opacity: 0, y: 36, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 1, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="relative w-[280px] sm:w-[310px] group transition-transform duration-500 hover:-translate-y-1.5"
+              transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="relative w-[290px] sm:w-[320px] rounded-[3.1rem] p-[3px] bg-[linear-gradient(145deg,#dad7d0_0%,#9b9890_22%,#cbc8c0_50%,#7d7a73_78%,#cfccc5_100%)]"
+              style={{
+                boxShadow:
+                  "22px 28px 55px rgba(20, 16, 12, 0.28), 8px 12px 22px rgba(20, 16, 12, 0.14), 0 1px 3px rgba(0, 0, 0, 0.12)",
+              }}
             >
-              {/* Single Phone Graphic */}
-              <div className="relative w-full aspect-[238/562] drop-shadow-[0_30px_70px_rgba(20,16,12,0.32)]">
-                <Image
-                  src="/images/creative/single-phone-mockup.png"
-                  alt="Aarav & Meera Wedding Invitation by Mehfill.in"
-                  fill
-                  priority
-                  sizes="(max-width: 640px) 280px, 310px"
-                  quality={92}
-                  className="object-contain"
-                />
+              {/* Side Hardware Buttons */}
+              <div className="absolute -left-[3px] top-[76px] h-5 w-[3px] rounded-l-sm bg-gradient-to-b from-[#c8c5bd] to-[#8a8780] pointer-events-none" />
+              <div className="absolute -left-[3px] top-[110px] h-10 w-[3px] rounded-l-sm bg-gradient-to-b from-[#c8c5bd] to-[#8a8780] pointer-events-none" />
+              <div className="absolute -left-[3px] top-[158px] h-10 w-[3px] rounded-l-sm bg-gradient-to-b from-[#c8c5bd] to-[#8a8780] pointer-events-none" />
+              <div className="absolute -right-[3px] top-[128px] h-14 w-[3px] rounded-r-sm bg-gradient-to-b from-[#c8c5bd] to-[#8a8780] pointer-events-none" />
 
-                {/* Subtle Overlay Live Button inside Phone */}
-                <div className="absolute inset-x-0 bottom-7 text-center z-20 px-4">
-                  <a
-                    href="/site-7"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white/95 border border-white/60 px-5 py-2 text-[11px] font-bold tracking-[0.14em] uppercase text-charcoal shadow-lg backdrop-blur hover:bg-white hover:scale-105 transition-all"
-                  >
-                    Open Live Demo →
-                  </a>
+              {/* Inner Black Glass Bezel */}
+              <div className="relative w-full rounded-[2.95rem] p-[8px] bg-[#0a0a0b] ring-1 ring-white/10">
+                {/* Dynamic Island with Camera Lens */}
+                <div className="absolute top-3.5 left-1/2 -translate-x-1/2 z-30 h-[19px] w-[82px] rounded-full bg-black flex items-center justify-end pr-2 shadow-[0_1px_2px_rgba(255,255,255,0.08)] pointer-events-none">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#131826] ring-1 ring-white/10 flex items-center justify-center">
+                    <span className="h-1 w-1 rounded-full bg-[#3b66b0]/70" />
+                  </span>
                 </div>
-              </div>
-            </motion.div>
 
-            {/* ── Floating Component 1: Luxury Wax-Sealed Envelope ── */}
-            <motion.div
-              style={enableParallax ? { x: floatX1, y: floatY1 } : undefined}
-              initial={{ opacity: 0, x: -30, y: 20 }}
-              animate={{ opacity: 1, x: 0, y: 0 }}
-              transition={{ delay: 0.75, duration: 0.8 }}
-              className="absolute -left-6 sm:-left-12 -bottom-4 sm:-bottom-8 z-20 w-36 sm:w-48 pointer-events-none drop-shadow-[0_20px_35px_rgba(20,16,12,0.25)]"
-            >
-              <Image
-                src="/images/creative/wax-envelope.png"
-                alt="Luxury wax seal wedding envelope"
-                width={360}
-                height={360}
-                className="w-full h-auto object-contain transform -rotate-6"
-                priority
-              />
-            </motion.div>
+                {/* Full-Screen 9:16 Video Invitation inside Phone */}
+                <div
+                  className="relative w-full aspect-[9/19.5] rounded-[2.45rem] overflow-hidden bg-black"
+                  style={{ transform: "translateZ(0)" }}
+                >
+                  <video
+                    ref={videoRef}
+                    src="/videos/vid-2.mp4"
+                    poster="/videos/vid-2-poster.jpg"
+                    autoPlay
+                    muted
+                    playsInline
+                    loop
+                    preload="auto"
+                    className="h-full w-full object-cover"
+                  />
 
-            {/* ── Floating Component 2: Desk Calendar Easel ── */}
-            <motion.div
-              style={enableParallax ? { x: floatX2, y: floatY2 } : undefined}
-              initial={{ opacity: 0, x: 30, y: -20 }}
-              animate={{ opacity: 1, x: 0, y: 0 }}
-              transition={{ delay: 0.85, duration: 0.8 }}
-              className="absolute -right-4 sm:-right-10 top-10 sm:top-14 z-20 w-32 sm:w-44 pointer-events-none drop-shadow-[0_20px_35px_rgba(20,16,12,0.22)]"
-            >
-              <Image
-                src="/images/creative/calendar-pad.png"
-                alt="Save the Date Calendar Easel Stand"
-                width={340}
-                height={340}
-                className="w-full h-auto object-contain transform rotate-6"
-                priority
-              />
-            </motion.div>
+                  {/* Subtle Sound Toggle Button inside Bottom Right */}
+                  <button
+                    type="button"
+                    onClick={toggleSound}
+                    aria-label={muted ? "Unmute video sound" : "Mute video sound"}
+                    className="absolute bottom-5 right-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-md border border-white/25 px-3 py-1.5 text-[10px] font-bold tracking-wider uppercase text-white shadow-md transition-all active:scale-95"
+                  >
+                    {muted ? (
+                      <>
+                        <VolumeX className="h-3.5 w-3.5 text-champagne" />
+                        <span>Sound</span>
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 className="h-3.5 w-3.5 text-champagne" />
+                        <span>Muted Off</span>
+                      </>
+                    )}
+                  </button>
 
-            {/* ── Floating Component 3: Audio Player Pill ── */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.95, duration: 0.8 }}
-              className="absolute -right-2 sm:-right-6 bottom-12 sm:bottom-16 z-20 rounded-full bg-white/95 backdrop-blur-md border hairline shadow-[0_12px_30px_rgba(20,16,12,0.18)] p-2 pr-4 flex items-center gap-3 transform rotate-2 pointer-events-none"
-            >
-              <div className="h-8 w-8 rounded-full bg-terracotta flex items-center justify-center text-white shadow-sm">
-                <Volume2 className="h-4 w-4 animate-pulse" />
-              </div>
-              <div>
-                <p className="text-[11px] font-bold text-charcoal leading-none">Our Story Audio</p>
-                <div className="mt-1 flex items-center gap-1.5">
-                  <div className="h-1 w-16 rounded-full bg-charcoal/15 overflow-hidden">
-                    <div className="h-full w-2/3 bg-terracotta rounded-full" />
-                  </div>
-                  <span className="text-[9px] font-mono text-charcoal/50">3:24</span>
+                  {/* Home Indicator */}
+                  <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 h-1 w-20 rounded-full bg-white/40 pointer-events-none" />
                 </div>
               </div>
             </motion.div>
@@ -239,7 +221,7 @@ export default function Hero() {
       {/* Marquee ticker with wedding season occasions */}
       <div className="relative mt-12 md:mt-14 border-y hairline bg-gradient-to-r from-cream/70 via-champagne/10 to-cream/70 py-3.5 overflow-hidden">
         <div className="marquee-track flex w-max whitespace-nowrap gap-10 font-serif text-lg md:text-xl italic text-charcoal/70">
-          {Array(2).fill(["✦ Shubh Vivah", "Nikah & Walima", "Haldi & Mehndi", "Sangeet Night", "Royal Baraat", "Anand Karaj", "Ring Ceremony", "Grand Reception", "Shaadi Season 2026"].join("  •  ")).map((s, i) => (
+          {Array(2).fill(["✦ Shubh Vivah", "Video Invitations", "Nikah & Walima", "Haldi & Mehndi", "Sangeet Night", "Royal Baraat", "Anand Karaj", "Ring Ceremony", "Grand Reception", "Shaadi Season 2026"].join("  •  ")).map((s, i) => (
             <span key={i} className="pr-10">{s}  • </span>
           ))}
         </div>

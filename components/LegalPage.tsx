@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import Navbar from "./Navbar";
+import Footer from "./Footer";
 
 // Shared shell for all legal/policy pages — MEHFILL branding, readable,
 // mobile-first, accessible heading structure.
@@ -17,7 +19,8 @@ export default function LegalPage({
 }) {
   return (
     <main className="min-h-screen bg-ivory">
-      <div className="mx-auto max-w-3xl px-5 md:px-8 py-10 md:py-16">
+      <Navbar />
+      <div className="mx-auto max-w-3xl px-5 md:px-8 pt-28 md:pt-36 pb-10 md:pb-16">
         <Link
           href="/"
           className="inline-flex items-center gap-2 text-sm font-semibold text-charcoal/70 hover:text-charcoal"
@@ -76,6 +79,7 @@ export default function LegalPage({
           font-size: 0.85em;
         }
       `}</style>
+      <Footer />
     </main>
   );
 }

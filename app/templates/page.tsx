@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 import { CATALOG } from "@/lib/catalog";
 import TemplatePicker from "@/components/TemplatePicker";
 import { TemplatesIntro, PremiumCta } from "@/components/TemplatesIntro";
@@ -77,10 +79,12 @@ function TemplatesJsonLd() {
 export default function TemplatesPage() {
   return (
     <main className="min-h-screen bg-ivory">
+      <Navbar />
       <TemplatesJsonLd />
       <TemplatesIntro />
       <TemplatePicker templates={CATALOG} />
       <PremiumCta />
+      <Footer />
     </main>
   );
 }

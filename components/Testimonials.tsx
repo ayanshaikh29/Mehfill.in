@@ -52,8 +52,7 @@ function ReviewCard({ item }: { item: Testimonial }) {
       {/* Card Footer: Template link */}
       <div className="mt-3 pt-2.5 border-t border-charcoal/5 flex items-center justify-between text-[11px]">
         <Link
-          href={item.demoUrl}
-          target="_blank"
+          href={`/demo/${item.templateSlug}`}
           className="font-medium text-terracotta hover:text-terracotta-deep inline-flex items-center gap-1 group/link"
         >
           <span>Template: {item.templateName}</span>

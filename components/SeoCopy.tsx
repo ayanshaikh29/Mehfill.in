@@ -13,9 +13,9 @@ export default function SeoCopy() {
         </h2>
         <p className="mt-5 text-[15px] md:text-base leading-relaxed text-charcoal/65">
           Mehfill.in is a digital wedding and event invitation platform for
-          celebrations across India — an online wedding invitation and wedding
-          invitation website for Indian weddings, engagements, birthdays,
-          anniversaries and festive events. Instead of a paper card that gets
+          celebrations across India — offering interactive wedding invitation
+          websites along with custom WhatsApp video invitations for Indian
+          weddings, engagements, birthdays, anniversaries and festive events. Instead of a paper card that gets
           lost in a drawer, your guests open one beautiful link — your story,
           event schedule, venue maps, photos, music and RSVP, designed around
           your family, faith and language, and shared on WhatsApp in seconds.

@@ -7,6 +7,7 @@ import { canonical } from "@/lib/seo";
 // Below-the-fold sections are code-split so the initial bundle stays lean.
 // They still server-render (ssr: true); only the client JS is deferred.
 const DesignGallery = dynamic(() => import("@/components/DesignGallery"));
+const VideoInvitationsSection = dynamic(() => import("@/components/VideoInvitationsSection"));
 const HowItWorks = dynamic(() => import("@/components/HowItWorks"));
 const Occasions = dynamic(() => import("@/components/Occasions"));
 const ForEveryFaith = dynamic(() => import("@/components/ForEveryFaith"));
@@ -59,6 +60,7 @@ export default function Home() {
       <Navbar />
       <Hero />
       <DesignGallery />
+      <VideoInvitationsSection />
       <HowItWorks />
       <Occasions />
       <ForEveryFaith />

@@ -88,7 +88,7 @@ function TemplateGrid({ slug }: { slug: string }) {
             t && (
               <Link
                 key={t.slug}
-                href={t.demoUrl || "/templates"}
+                href={`/demo/${t.slug}`}
                 className="group overflow-hidden rounded-2xl border hairline bg-white/60 hover:border-charcoal/30 transition-colors"
               >
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-sand">
