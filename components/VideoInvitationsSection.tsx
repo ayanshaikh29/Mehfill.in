@@ -162,11 +162,11 @@ function VideoPhoneModal({
         </a>
       </header>
 
-      {/* Center iPhone 15 Pro Titanium Studio Mockup */}
+      {/* Center iPhone 17 Pro Max (16.34 x 7.8 cm) Titanium Studio Mockup */}
       <div className="flex-1 flex flex-col items-center justify-center py-4 px-4 sm:py-6 sm:px-6 min-h-0">
-        <div className="w-[min(350px,86vw)] sm:w-[min(378px,90vw)] mx-auto flex flex-col items-center">
+        <div className="w-[min(350px,86vw,calc((100dvh-8.5rem)*780/1634))] sm:w-[min(378px,90vw,calc((100dvh-9rem)*780/1634))] mx-auto flex flex-col items-center">
           <div
-            className="relative w-full rounded-[3rem] sm:rounded-[3.35rem] p-[3px] bg-[linear-gradient(145deg,#dad7d0_0%,#9b9890_22%,#cbc8c0_50%,#7d7a73_78%,#cfccc5_100%)]"
+            className="relative w-full aspect-[780/1634] rounded-[3rem] sm:rounded-[3.35rem] p-[3px] bg-[linear-gradient(145deg,#dad7d0_0%,#9b9890_22%,#cbc8c0_50%,#7d7a73_78%,#cfccc5_100%)]"
             style={{
               boxShadow:
                 "22px 28px 55px rgba(0, 0, 0, 0.24), 8px 12px 22px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.12)",
@@ -179,7 +179,7 @@ function VideoPhoneModal({
             <div className="absolute -right-[3px] top-[146px] h-16 w-[3px] rounded-r-sm bg-gradient-to-b from-[#c8c5bd] to-[#8a8780] pointer-events-none" />
 
             {/* Inner Black Glass Bezel */}
-            <div className="relative w-full rounded-[2.85rem] sm:rounded-[3.2rem] p-[8px] sm:p-[9px] bg-[#0a0a0b] ring-1 ring-white/10">
+            <div className="relative w-full h-full flex flex-col rounded-[2.85rem] sm:rounded-[3.2rem] p-[8px] sm:p-[9px] bg-[#0a0a0b] ring-1 ring-white/10">
               {/* Dynamic Island */}
               <div className="absolute top-3.5 sm:top-4 left-1/2 -translate-x-1/2 z-30 h-[20px] sm:h-[22px] w-[84px] sm:w-[92px] rounded-full bg-black flex items-center justify-end pr-2 shadow-[0_1px_2px_rgba(255,255,255,0.08)] pointer-events-none">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#131826] ring-1 ring-white/10 flex items-center justify-center">
@@ -189,7 +189,7 @@ function VideoPhoneModal({
 
               {/* Screen Container */}
               <div
-                className="relative w-full h-[min(720px,calc(100dvh-9rem))] rounded-[2.35rem] sm:rounded-[2.65rem] overflow-hidden bg-black flex items-center justify-center"
+                className="relative w-full flex-1 min-h-0 rounded-[2.35rem] sm:rounded-[2.65rem] overflow-hidden bg-black flex items-center justify-center"
                 style={{ transform: "translateZ(0)" }}
               >
                 <video

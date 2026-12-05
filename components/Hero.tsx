@@ -151,7 +151,7 @@ export default function Hero() {
               initial={{ opacity: 0, y: 36, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="relative w-[290px] sm:w-[320px] rounded-[3.1rem] p-[3px] bg-[linear-gradient(145deg,#dad7d0_0%,#9b9890_22%,#cbc8c0_50%,#7d7a73_78%,#cfccc5_100%)]"
+              className="relative w-[290px] sm:w-[320px] aspect-[780/1634] rounded-[3.1rem] p-[3px] bg-[linear-gradient(145deg,#dad7d0_0%,#9b9890_22%,#cbc8c0_50%,#7d7a73_78%,#cfccc5_100%)]"
               style={{
                 boxShadow:
                   "22px 28px 55px rgba(20, 16, 12, 0.28), 8px 12px 22px rgba(20, 16, 12, 0.14), 0 1px 3px rgba(0, 0, 0, 0.12)",
@@ -164,7 +164,7 @@ export default function Hero() {
               <div className="absolute -right-[3px] top-[128px] h-14 w-[3px] rounded-r-sm bg-gradient-to-b from-[#c8c5bd] to-[#8a8780] pointer-events-none" />
 
               {/* Inner Black Glass Bezel */}
-              <div className="relative w-full rounded-[2.95rem] p-[8px] bg-[#0a0a0b] ring-1 ring-white/10">
+              <div className="relative w-full h-full flex flex-col rounded-[2.95rem] p-[8px] bg-[#0a0a0b] ring-1 ring-white/10">
                 {/* Dynamic Island with Camera Lens */}
                 <div className="absolute top-3.5 left-1/2 -translate-x-1/2 z-30 h-[19px] w-[82px] rounded-full bg-black flex items-center justify-end pr-2 shadow-[0_1px_2px_rgba(255,255,255,0.08)] pointer-events-none">
                   <span className="h-2.5 w-2.5 rounded-full bg-[#131826] ring-1 ring-white/10 flex items-center justify-center">
@@ -172,9 +172,9 @@ export default function Hero() {
                   </span>
                 </div>
 
-                {/* Full-Screen 9:16 Video Invitation inside Phone */}
+                {/* Full-Screen Video Invitation inside Phone */}
                 <div
-                  className="relative w-full aspect-[9/19.5] rounded-[2.45rem] overflow-hidden bg-black"
+                  className="relative w-full flex-1 min-h-0 rounded-[2.45rem] overflow-hidden bg-black"
                   style={{ transform: "translateZ(0)" }}
                 >
                   <video

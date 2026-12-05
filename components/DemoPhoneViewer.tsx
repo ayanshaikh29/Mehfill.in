@@ -91,11 +91,11 @@ export default function DemoPhoneViewer({
 
       {/* Main Viewer Area — Clean Minimalist Studio Surface matching iPhone 15 Pro Mockup */}
       <main className="flex-1 flex flex-col items-center justify-center py-5 px-4 sm:py-8 sm:px-6 bg-[radial-gradient(ellipse_at_25%_20%,#f2f1ef_0%,#e6e5e2_55%,#dcdbd8_100%)]">
-        {/* Realistic iPhone 15 Pro Natural Titanium Mockup */}
-        <div className="w-[min(350px,86vw)] sm:w-[min(378px,90vw)] mx-auto flex flex-col items-center">
+        {/* Realistic iPhone 17 Pro Max (16.34 x 7.8 cm) Natural Titanium Mockup */}
+        <div className="w-[min(350px,86vw,calc((100dvh-8rem)*780/1634))] sm:w-[min(378px,90vw,calc((100dvh-8.5rem)*780/1634))] mx-auto flex flex-col items-center">
           {/* Outer Titanium Metallic Chassis + Studio Directional Drop Shadow */}
           <div
-            className="relative w-full rounded-[3rem] sm:rounded-[3.35rem] p-[3px] bg-[linear-gradient(145deg,#dad7d0_0%,#9b9890_22%,#cbc8c0_50%,#7d7a73_78%,#cfccc5_100%)]"
+            className="relative w-full aspect-[780/1634] rounded-[3rem] sm:rounded-[3.35rem] p-[3px] bg-[linear-gradient(145deg,#dad7d0_0%,#9b9890_22%,#cbc8c0_50%,#7d7a73_78%,#cfccc5_100%)]"
             style={{
               boxShadow:
                 "22px 28px 55px rgba(0, 0, 0, 0.24), 8px 12px 22px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.12)",
@@ -109,7 +109,7 @@ export default function DemoPhoneViewer({
             <div className="absolute -right-[3px] top-[146px] h-16 w-[3px] rounded-r-sm bg-gradient-to-b from-[#c8c5bd] to-[#8a8780] pointer-events-none" />
 
             {/* Inner Slim Black Glass Bezel */}
-            <div className="relative w-full rounded-[2.85rem] sm:rounded-[3.2rem] p-[8px] sm:p-[9px] bg-[#0a0a0b] ring-1 ring-white/10">
+            <div className="relative w-full h-full flex flex-col rounded-[2.85rem] sm:rounded-[3.2rem] p-[8px] sm:p-[9px] bg-[#0a0a0b] ring-1 ring-white/10">
               {/* Dynamic Island with Subtle Camera Lens */}
               <div className="absolute top-3.5 sm:top-4 left-1/2 -translate-x-1/2 z-30 h-[20px] sm:h-[22px] w-[84px] sm:w-[92px] rounded-full bg-black flex items-center justify-end pr-2 shadow-[0_1px_2px_rgba(255,255,255,0.08)] pointer-events-none">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#131826] ring-1 ring-white/10 flex items-center justify-center">
@@ -119,7 +119,7 @@ export default function DemoPhoneViewer({
 
               {/* Screen Container */}
               <div
-                className="relative w-full h-[min(735px,calc(100dvh-8.5rem))] rounded-[2.35rem] sm:rounded-[2.65rem] overflow-hidden bg-[#0c0a09]"
+                className="relative w-full flex-1 min-h-0 rounded-[2.35rem] sm:rounded-[2.65rem] overflow-hidden bg-[#0c0a09]"
                 style={{ transform: "translateZ(0)" }}
               >
                 {/* Lightweight Loading State */}

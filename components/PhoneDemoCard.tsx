@@ -33,18 +33,17 @@ export default function PhoneDemoCard({ template, index, priority = false }: Pho
           style={{ background: `${tpl.palette.accent}33` }}
         />
 
-        {/* Outer Titanium Bezel */}
-        <div className="relative rounded-[3.2rem] p-[9px] sm:p-[10px] bg-gradient-to-b from-[#4a4540] via-[#221f1d] to-[#151312] shadow-[0_20px_50px_rgba(20,16,12,0.28),0_0_0_1px_rgba(255,255,255,0.08)]">
+        {/* Outer Titanium Bezel (iPhone 17 Pro Max 16.34 x 7.8 cm) */}
+        <div className="relative aspect-[780/1634] flex flex-col rounded-[3.2rem] p-[9px] sm:p-[10px] bg-gradient-to-b from-[#4a4540] via-[#221f1d] to-[#151312] shadow-[0_20px_50px_rgba(20,16,12,0.28),0_0_0_1px_rgba(255,255,255,0.08)]">
           {/* Side action button & volume buttons */}
           <div aria-hidden className="absolute -left-[3px] top-[95px] h-9 w-[3px] rounded-l bg-[#2e2a27]" />
           <div aria-hidden className="absolute -left-[3px] top-[140px] h-12 w-[3px] rounded-l bg-[#2e2a27]" />
           <div aria-hidden className="absolute -left-[3px] top-[198px] h-12 w-[3px] rounded-l bg-[#2e2a27]" />
           <div aria-hidden className="absolute -right-[3px] top-[150px] h-16 w-[3px] rounded-r bg-[#2e2a27]" />
 
-          {/* Screen Display Area (19.5 : 9 ratio) */}
+          {/* Screen Display Area */}
           <div
-            className="relative w-full overflow-hidden rounded-[2.5rem] bg-[#0c0a09] shadow-inner"
-            style={{ aspectRatio: "9 / 19.5" }}
+            className="relative w-full flex-1 min-h-0 overflow-hidden rounded-[2.5rem] bg-[#0c0a09] shadow-inner"
           >
             {/* Status Bar */}
             <div className="absolute top-2.5 inset-x-0 z-30 flex items-center justify-between px-5 text-[10px] font-semibold text-white/90 select-none pointer-events-none">
