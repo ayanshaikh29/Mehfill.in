@@ -145,24 +145,29 @@ export function PhoneFrame({
       <PreviewBackdrop />
 
       <div className="relative z-10 flex flex-col items-center gap-4 px-4 py-8 md:py-12">
-        {/* ── iPhone shell ─────────────────────────────────────────── */}
+        {/* ── Natural Titanium iPhone 17 Pro Max Studio Mockup ─────────────── */}
         <div className="relative">
-          {/* Outer glow / shadow */}
+          {/* Outer Titanium Metallic Chassis */}
           <div
-            aria-hidden
-            className="absolute -inset-6 rounded-[3.4rem] bg-gradient-to-b from-white/10 via-white/5 to-transparent blur-xl"
-          />
-          {/* Body */}
-          <div className="relative w-[320px] rounded-[2.9rem] bg-gradient-to-b from-[#3a3632] via-[#1f1c19] to-[#2a2622] p-[11px] shadow-[0_28px_70px_rgba(0,0,0,.5),0_0_0_1px_rgba(255,255,255,.06)]">
-            {/* Side buttons (realistic detail) */}
-            <div aria-hidden className="absolute -left-[3px] top-[110px] h-14 w-[3px] rounded-l bg-[#2e2a26]" />
-            <div aria-hidden className="absolute -left-[3px] top-[180px] h-14 w-[3px] rounded-l bg-[#2e2a26]" />
-            <div aria-hidden className="absolute -right-[3px] top-[140px] h-20 w-[3px] rounded-r bg-[#2e2a26]" />
-            {/* Screen — renders a genuine 390x844 mobile viewport scaled to fit */}
-            <div
-              className="relative overflow-hidden rounded-[2.2rem] bg-white"
-              style={{ width: `${inlineScreenW}px`, height: `${inlineScreenH}px` }}
-            >
+            className="relative w-[320px] rounded-[3.1rem] p-[3px] bg-[linear-gradient(145deg,#dad7d0_0%,#9b9890_22%,#cbc8c0_50%,#7d7a73_78%,#cfccc5_100%)]"
+            style={{
+              boxShadow:
+                "22px 28px 55px rgba(0, 0, 0, 0.28), 8px 12px 22px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.12)",
+            }}
+          >
+            {/* Side Hardware Buttons */}
+            <div aria-hidden className="absolute -left-[3px] top-[80px] h-5 w-[3px] rounded-l-sm bg-gradient-to-b from-[#c8c5bd] to-[#8a8780] pointer-events-none" />
+            <div aria-hidden className="absolute -left-[3px] top-[115px] h-10 w-[3px] rounded-l-sm bg-gradient-to-b from-[#c8c5bd] to-[#8a8780] pointer-events-none" />
+            <div aria-hidden className="absolute -left-[3px] top-[165px] h-10 w-[3px] rounded-l-sm bg-gradient-to-b from-[#c8c5bd] to-[#8a8780] pointer-events-none" />
+            <div aria-hidden className="absolute -right-[3px] top-[135px] h-14 w-[3px] rounded-r-sm bg-gradient-to-b from-[#c8c5bd] to-[#8a8780] pointer-events-none" />
+
+            {/* Inner Slim Black Glass Bezel */}
+            <div className="relative w-full rounded-[2.95rem] p-[8px] bg-[#0a0a0b] ring-1 ring-white/10">
+              {/* Screen — renders a genuine 390x844 mobile viewport scaled to fit */}
+              <div
+                className="relative overflow-hidden rounded-[2.4rem] bg-white"
+                style={{ width: `${inlineScreenW}px`, height: `${inlineScreenH}px` }}
+              >
               {/* Dynamic Island */}
               <div
                 aria-hidden
@@ -188,6 +193,7 @@ export function PhoneFrame({
                   transformOrigin: "top left",
                 }}
               />
+            </div>
             </div>
           </div>
         </div>

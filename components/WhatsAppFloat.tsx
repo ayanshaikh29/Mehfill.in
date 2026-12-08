@@ -14,7 +14,7 @@ export default function WhatsAppFloat() {
       initial={{ opacity: 0, scale: 0.6 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ delay: 1.2, type: "spring", stiffness: 260, damping: 18 }}
-      className="group fixed bottom-5 right-5 md:bottom-7 md:right-7 z-[70] flex items-center gap-0 rounded-full bg-[#25D366] p-0 shadow-[0_8px_24px_rgba(37,211,102,0.4)] md:shadow-[0_12px_35px_rgba(37,211,102,0.45)] hover:shadow-[0_16px_45px_rgba(37,211,102,0.6)] transition-shadow"
+      className="group fixed bottom-[76px] right-4 sm:bottom-5 sm:right-5 md:bottom-7 md:right-7 z-[70] flex items-center gap-0 rounded-full bg-[#25D366] p-0 shadow-[0_8px_24px_rgba(37,211,102,0.4)] md:shadow-[0_12px_35px_rgba(37,211,102,0.45)] hover:shadow-[0_16px_45px_rgba(37,211,102,0.6)] transition-shadow"
     >
       {/* expanding label on hover (desktop) */}
       <span className="max-w-0 overflow-hidden whitespace-nowrap text-sm font-bold text-white transition-all duration-300 group-hover:ml-4 group-hover:max-w-[140px]">

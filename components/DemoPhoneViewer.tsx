@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, ExternalLink, Loader2, Sparkles } from "lucide-react";
@@ -15,6 +15,13 @@ export default function DemoPhoneViewer({
   const router = useRouter();
   const [loadedSlug, setLoadedSlug] = useState<string | null>(null);
   const isLoaded = loadedSlug === template.slug;
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setLoadedSlug(template.slug);
+    }, 1800);
+    return () => window.clearTimeout(timer);
+  }, [template.slug]);
 
   // Load direct static HTML path so there is zero rewrite/redirect overhead
   const demoSrc = template.demoUrl
@@ -80,17 +87,17 @@ export default function DemoPhoneViewer({
 
           <Link
             href={`/dashboard?template=${encodeURIComponent(template.slug)}`}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#822433] hover:bg-[#6c1d29] px-4 py-1.5 sm:px-5 sm:py-2 text-xs font-bold tracking-wide text-white shadow-sm transition-colors"
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#822433] hover:bg-[#6c1d29] px-5 py-2 text-xs font-bold tracking-wide text-white shadow-sm transition-colors"
           >
-            <Sparkles className="h-3.5 w-3.5 text-champagne-light hidden sm:inline" />
+            <Sparkles className="h-3.5 w-3.5 text-champagne-light" />
             <span>Buy Now · ₹{template.price?.toLocaleString("en-IN") || "999"}</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       </header>
 
-      {/* Main Viewer Area — Clean Minimalist Studio Surface matching iPhone 15 Pro Mockup */}
-      <main className="flex-1 flex flex-col items-center justify-center py-5 px-4 sm:py-8 sm:px-6 bg-[radial-gradient(ellipse_at_25%_20%,#f2f1ef_0%,#e6e5e2_55%,#dcdbd8_100%)]">
+      {/* Main Viewer Area — Clean Minimalist Studio Surface */}
+      <main className="flex-1 flex flex-col items-center justify-center pt-5 pb-20 px-4 sm:py-8 sm:px-6 bg-[radial-gradient(ellipse_at_25%_20%,#f2f1ef_0%,#e6e5e2_55%,#dcdbd8_100%)]">
         {/* Realistic iPhone 17 Pro Max (16.34 x 7.8 cm) Natural Titanium Mockup */}
         <div className="w-[min(350px,86vw,calc((100dvh-8rem)*780/1634))] sm:w-[min(378px,90vw,calc((100dvh-8.5rem)*780/1634))] mx-auto flex flex-col items-center">
           {/* Outer Titanium Metallic Chassis + Studio Directional Drop Shadow */}
@@ -153,6 +160,24 @@ export default function DemoPhoneViewer({
           </p>
         </div>
       </main>
+
+      {/* Mobile Bottom Sticky Navbar with Buy Now */}
+      <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 border-t border-charcoal/10 bg-[#faf6f0]/95 backdrop-blur-md px-4 py-2.5 flex items-center justify-between gap-3 shadow-[0_-8px_24px_rgba(28,25,23,0.08)]">
+        <div className="min-w-0">
+          <p className="font-serif text-sm font-semibold text-charcoal truncate">{template.name}</p>
+          <p className="text-[11px] font-semibold text-charcoal/60">
+            ₹{template.price?.toLocaleString("en-IN") || "999"} · Instant Customize
+          </p>
+        </div>
+        <Link
+          href={`/dashboard?template=${encodeURIComponent(template.slug)}`}
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#822433] hover:bg-[#6c1d29] px-5 py-2.5 text-xs font-bold tracking-wide text-white shadow-sm transition-colors shrink-0"
+        >
+          <Sparkles className="h-3.5 w-3.5 text-champagne-light" />
+          <span>Buy Now</span>
+          <ArrowUpRight className="h-3.5 w-3.5" />
+        </Link>
+      </div>
     </div>
   );
 }

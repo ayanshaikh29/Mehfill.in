@@ -412,6 +412,37 @@ export const BINDINGS: Record<string, TemplateBinding> = {
     eventsStyle: "wedding",
     externalScript: true,
   },
+  // site-10 · Riya & Aarav — Minimalist Ivory Union (All-Religion)
+  "minimalist-ivory-union": {
+    siteDir: "site-10",
+    coupleAnchors: [
+      "Riya &amp; Aarav",
+      "Riya & Aarav",
+      "Aarav &amp; Riya",
+      "Aarav & Riya",
+    ],
+    coupleSplit: [
+      {
+        original: '<span data-bind="couple.brideNameFirst">Riya</span>\n        <span class="gate-amp">&amp;</span>\n        <span data-bind="couple.groomNameFirst">Aarav</span>',
+        template: '<span data-bind="couple.brideNameFirst">{{bride}}</span>\n        <span class="gate-amp">&amp;</span>\n        <span data-bind="couple.groomNameFirst">{{groom}}</span>',
+      },
+      {
+        original: '<span class="bride-first" data-bind="couple.brideName">Riya</span>\n          <span class="hero-amp">&amp;</span>\n          <span class="groom-first" data-bind="couple.groomName">Aarav</span>',
+        template: '<span class="bride-first" data-bind="couple.brideName">{{bride}}</span>\n          <span class="hero-amp">&amp;</span>\n          <span class="groom-first" data-bind="couple.groomName">{{groom}}</span>',
+      },
+    ],
+    brideAnchors: ["Riya", "Riya Sharma"],
+    groomAnchors: ["Aarav", "Aarav Mehta"],
+    initialsAnchors: ["R · A", "R·A", "R&nbsp;·&nbsp;A"],
+    andNameAnchors: ["Riya and Aarav", "Aarav and Riya"],
+    demoDates: ["20 December 2026", "20 . 12 . 2026", "20 · 12 · 2026"],
+    demoDateISO: "2026-12-20",
+    demoVenues: ["The Ivory Courtyard & Heritage Lawns", "The Ivory Courtyard &amp; Heritage Lawns"],
+    demoCities: ["42 Heritage Avenue, Koregaon Park, Pune, Maharashtra 411001", "Pune"],
+    demoTimes: ["6:00 PM onwards", "6:00 PM"],
+    eventsStyle: "wedding",
+    externalScript: true,
+  },
 };
 
 export function getBinding(templateSlug: string): TemplateBinding | undefined {

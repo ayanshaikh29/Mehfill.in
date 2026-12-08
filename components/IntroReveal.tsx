@@ -24,7 +24,15 @@ export default function IntroReveal() {
   }, []);
 
   useEffect(() => {
-    if (introCompletedInSpa) {
+    const p = window.location.pathname || "";
+    if (
+      introCompletedInSpa ||
+      p.startsWith("/demo/") ||
+      /^\/site-(?:10|[1-9])(?:\/|$)/.test(p) ||
+      p.startsWith("/admin") ||
+      p.startsWith("/dashboard")
+    ) {
+      introCompletedInSpa = true;
       setVisible(false);
       return;
     }

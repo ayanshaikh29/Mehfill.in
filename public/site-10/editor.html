@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Edit Minimalist Ivory Union — Mehfill.in</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#faf6f0;color:#24201c;font-family:Manrope,sans-serif;display:grid;grid-template-columns:1fr 420px;min-height:100vh}
+    @media(max-width:960px){body{grid-template-columns:1fr}}
+    .editor-pane{padding:28px;max-width:760px;overflow-y:auto}
+    h1{font-family:"Cormorant Garamond",serif;font-size:2rem;margin:0 0 6px;font-weight:500}
+    .sub{color:#6e645b;font-size:.9rem;margin:0 0 24px}
+    .card{background:#fff;border:1px solid rgba(36,32,28,.1);border-radius:16px;padding:20px;margin-bottom:18px}
+    .card h2{font-family:"Cormorant Garamond",serif;font-size:1.35rem;margin:0 0 14px;color:#9d5538}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media(max-width:600px){.grid{grid-template-columns:1fr}}
+    label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;margin-bottom:10px}
+    input,textarea{padding:10px 12px;border-radius:10px;border:1px solid rgba(36,32,28,.14);font-family:inherit;font-size:.9rem;background:#fdfbf7}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    button{padding:11px 20px;border-radius:999px;border:0;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+    .btn-save{background:#24201c;color:#fff}.btn-reset{background:#fff;border:1px solid rgba(36,32,28,.2);color:#24201c}
+    .preview-pane{background:#e7e6e4;padding:20px;display:flex;align-items:center;justify-content:center;position:sticky;top:0;height:100vh}
+    .preview-frame{width:360px;height:720px;border-radius:40px;border:10px solid #181614;overflow:hidden;background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+    .preview-frame iframe{width:100%;height:100%;border:0}
+  </style>
+</head>
+<body>
+  <div class="editor-pane">
+    <h1>Minimalist Ivory Union — Editor</h1>
+    <p class="sub">Edit couple details, faceless illustration URL, date, venue, Google Maps, events &amp; gallery live.</p>
+
+    <div class="card">
+      <h2>Couple &amp; Illustration</h2>
+      <div class="grid">
+        <label>Bride Name<input id="f-bride" /></label>
+        <label>Groom Name<input id="f-groom" /></label>
+        <label>Bride Parents<input id="f-bride-parents" /></label>
+        <label>Groom Parents<input id="f-groom-parents" /></label>
+      </div>
+      <label>Welcome Message<textarea id="f-welcome" rows="2"></textarea></label>
+      <label>Couple Illustration URL<input id="f-ill" placeholder="assets/images/couple-faceless.png" /></label>
+    </div>
+
+    <div class="card">
+      <h2>Date, Venue &amp; Google Maps</h2>
+      <div class="grid">
+        <label>Wedding Date<input id="f-date" type="date" /></label>
+        <label>Start Time<input id="f-time" type="time" /></label>
+      </div>
+      <label>Venue Name<input id="f-venue" /></label>
+      <label>Full Address<input id="f-address" /></label>
+      <label>Google Maps Link<input id="f-maps" /></label>
+    </div>
+
+    <div class="card">
+      <h2>Events (JSON) &amp; Gallery URLs</h2>
+      <label>Events JSON<textarea id="f-events" rows="6"></textarea></label>
+      <label>Gallery Image URLs (one per line)<textarea id="f-gallery" rows="3"></textarea></label>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn-save" id="btn-save">Save &amp; Refresh Preview</button>
+      <button type="button" class="btn-reset" id="btn-reset">Reset to Default</button>
+    </div>
+  </div>
+
+  <div class="preview-pane">
+    <div class="preview-frame">
+      <iframe id="preview-iframe" src="index.html?raw=1" title="Site 10 Preview"></iframe>
+    </div>
+  </div>
+
+  <script src="js/invitation-data.js"></script>
+  <script src="editor.js"></script>
+</body>
+</html>

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Manrope, Noto_Nastaliq_Urdu, Noto_Sans_Devanagari } from "next/font/google";
 import "./globals.css";
 import SmoothScrollLoader from "@/components/SmoothScrollLoader";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
@@ -26,37 +25,6 @@ const SOCIAL_URLS = [
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID || "G-RLXN1LH9VP";
 const FB_PIXEL_ID = process.env.NEXT_PUBLIC_FB_PIXEL_ID || "2703382660101882";
-
-const serif = Cormorant_Garamond({
-  variable: "--font-serif",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
-
-const sans = Manrope({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-// Scripts & locales beyond Latin — swapped in per language via CSS
-// (html[lang="hi"] etc.), so Devanagari/Nastaliq readers get proper glyphs.
-const devanagari = Noto_Sans_Devanagari({
-  variable: "--font-devanagari",
-  subsets: ["devanagari"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const nastaliq = Noto_Nastaliq_Urdu({
-  variable: "--font-nastaliq",
-  subsets: ["arabic"],
-  weight: ["400", "700"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://mehfill.in"),
@@ -179,11 +147,24 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${serif.variable} ${sans.variable} ${devanagari.variable} ${nastaliq.variable}`}
+      style={
+        {
+          "--font-serif": '"Cormorant Garamond", Georgia, serif',
+          "--font-sans": '"Manrope", system-ui, -apple-system, sans-serif',
+          "--font-devanagari": '"Noto Sans Devanagari", sans-serif',
+          "--font-nastaliq": '"Noto Nastaliq Urdu", serif',
+        } as React.CSSProperties
+      }
     >
       <head>
         <meta charSet="utf-8" />
         <meta name="theme-color" content="#FDF9F3" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Manrope:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
+        />
         {/* Apply the stored language before first paint so RTL (Urdu) never
             flashes LTR. Kept tiny and dependency-free. */}
         <Script id="locale-init" strategy="beforeInteractive">
@@ -200,7 +181,7 @@ export default function RootLayout({
           "media-src 'self' https: blob:",
           "worker-src 'self' blob:",
           "connect-src 'self' https://owrylcdcaywlsolqszho.supabase.co https://api.qrserver.com https://api.razorpay.com https://lumberjack.razorpay.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.facebook.com",
-          "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://www.facebook.com",
+          "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://www.facebook.com https://maps.google.com https://www.google.com",
           "object-src 'none'",
           "base-uri 'self'",
           "form-action 'self'",

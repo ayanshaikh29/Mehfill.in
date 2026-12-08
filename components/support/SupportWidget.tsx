@@ -315,7 +315,7 @@ export default function SupportWidget() {
         onClick={toggleOpen}
         aria-label={open ? "Close support chat" : "Open support chat"}
         aria-expanded={open}
-        className="group fixed bottom-[88px] right-5 md:bottom-[96px] md:right-7 z-[69] flex items-center gap-0 rounded-full bg-charcoal text-ivory shadow-[0_8px_24px_rgba(28,25,23,0.35)] transition-shadow hover:shadow-[0_12px_32px_rgba(28,25,23,0.5)]"
+        className="group fixed bottom-[140px] right-4 sm:bottom-[88px] sm:right-5 md:bottom-[96px] md:right-7 z-[69] flex items-center gap-0 rounded-full bg-charcoal text-ivory shadow-[0_8px_24px_rgba(28,25,23,0.35)] transition-shadow hover:shadow-[0_12px_32px_rgba(28,25,23,0.5)]"
       >
         <span className="max-w-0 overflow-hidden whitespace-nowrap text-sm font-semibold transition-all duration-300 group-hover:ml-4 group-hover:max-w-[120px]">
           Support
@@ -340,7 +340,7 @@ export default function SupportWidget() {
       <div
         role="dialog"
         aria-label="Mehfill support chat"
-        className={`fixed z-[80] right-3 bottom-[148px] md:right-7 md:bottom-[164px] w-[calc(100vw-1.5rem)] max-w-[392px] origin-bottom-right transition-all duration-200 ${
+        className={`fixed z-[80] right-3 bottom-[200px] sm:bottom-[148px] md:right-7 md:bottom-[164px] w-[calc(100vw-1.5rem)] max-w-[392px] origin-bottom-right transition-all duration-200 ${
           open ? "scale-100 opacity-100 translate-y-0" : "pointer-events-none scale-95 opacity-0 translate-y-3"
         }`}
       >

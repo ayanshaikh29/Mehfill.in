@@ -6,7 +6,7 @@ import { Heart } from "lucide-react";
 import type { CatalogTemplate } from "@/lib/catalog";
 
 const CATEGORIES = [
-  { id: "all", label: "All Designs (9)" },
+  { id: "all", label: "All Designs (10)" },
   { id: "recommended", label: "⭐ Recommended" },
   { id: "latest", label: "✨ Latest Release" },
   { id: "wedding", label: "Royal Weddings" },
@@ -50,6 +50,7 @@ export default function TemplatePicker({ templates }: { templates: CatalogTempla
     if (activeCategory === "latest") return tpl.badge === "Latest";
     if (activeCategory === "wedding") {
       return (
+        tpl.slug === "minimalist-ivory-union" ||
         tpl.slug === "royal-floral-garden" ||
         tpl.slug === "royal-marigold" ||
         tpl.slug === "rose-royale" ||
@@ -57,10 +58,11 @@ export default function TemplatePicker({ templates }: { templates: CatalogTempla
       );
     }
     if (activeCategory === "nikah") {
-      return tpl.slug === "nikah-emerald" || tpl.slug === "rose-royale";
+      return tpl.slug === "minimalist-ivory-union" || tpl.slug === "nikah-emerald" || tpl.slug === "rose-royale";
     }
     if (activeCategory === "reception") {
       return (
+        tpl.slug === "minimalist-ivory-union" ||
         tpl.slug === "luxury-ivory-reception" ||
         tpl.slug === "ivory-editorial" ||
         tpl.slug === "midnight-gold"

@@ -1,7 +1,8 @@
 "use client";
 
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { Star, CheckCircle2, MapPin, ExternalLink, ArrowRight, Sparkles } from "lucide-react";
+import { Star, CheckCircle2, MapPin, ExternalLink, ArrowRight, Sparkles, ChevronLeft, ChevronRight, Play } from "lucide-react";
 import { TESTIMONIALS, type Testimonial } from "@/lib/testimonials";
 
 function ReviewCard({ item }: { item: Testimonial }) {
@@ -72,6 +73,16 @@ export default function Testimonials() {
   const marqueeRow1 = [...row1, ...row1, ...row1, ...row1];
   const marqueeRow2 = [...row2, ...row2, ...row2, ...row2];
 
+  const [isPaused, setIsPaused] = useState(false);
+  const row1Ref = useRef<HTMLDivElement>(null);
+  const row2Ref = useRef<HTMLDivElement>(null);
+
+  const scrollByCard = (dir: -1 | 1) => {
+    const delta = dir * 320;
+    row1Ref.current?.scrollBy({ left: delta, behavior: "smooth" });
+    row2Ref.current?.scrollBy({ left: delta, behavior: "smooth" });
+  };
+
   return (
     <section id="reviews" className="relative py-12 sm:py-16 md:py-20 overflow-hidden bg-[#FAF6F0] border-t border-charcoal/10">
       <div className="relative mx-auto max-w-7xl px-5 md:px-8 text-center mb-8 sm:mb-10">
@@ -96,17 +107,67 @@ export default function Testimonials() {
         <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-12 sm:w-28 bg-gradient-to-r from-[#FAF6F0] to-transparent z-10" />
         <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-12 sm:w-28 bg-gradient-to-l from-[#FAF6F0] to-transparent z-10" />
 
-        {/* Row 1: Scrolling Left */}
-        <div className="flex gap-3 sm:gap-4 marquee-track-slow w-max py-1.5">
-          {marqueeRow1.map((item, idx) => (
-            <ReviewCard key={`r1-${item.id}-${idx}`} item={item} />
+        {/* Pause / Swipe Controls */}
+        {isPaused && (
+          <div className="relative z-20 flex items-center justify-center gap-2 mb-3 px-4">
+            <button
+              type="button"
+              onClick={() => scrollByCard(-1)}
+              aria-label="Previous reviews"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white border hairline shadow-xs text-charcoal hover:bg-charcoal hover:text-white transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsPaused(false)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-charcoal text-white px-3.5 py-1.5 text-[11px] font-semibold shadow-xs hover:bg-terracotta transition-colors cursor-pointer"
+            >
+              <Play className="h-3 w-3 fill-current" />
+              <span>Resume Auto-Scroll</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollByCard(1)}
+              aria-label="Next reviews"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white border hairline shadow-xs text-charcoal hover:bg-charcoal hover:text-white transition-colors cursor-pointer"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+
+        {/* Row 1 */}
+        <div
+          ref={row1Ref}
+          onClick={() => { if (!isPaused) setIsPaused(true); }}
+          className={
+            isPaused
+              ? "flex gap-3 sm:gap-4 overflow-x-auto snap-x snap-mandatory px-4 sm:px-10 py-1.5 no-scrollbar cursor-grab active:cursor-grabbing"
+              : "flex gap-3 sm:gap-4 marquee-track-slow w-max py-1.5 cursor-pointer"
+          }
+        >
+          {(isPaused ? row1 : marqueeRow1).map((item, idx) => (
+            <div key={`r1-${item.id}-${idx}`} className="snap-start shrink-0">
+              <ReviewCard item={item} />
+            </div>
           ))}
         </div>
 
-        {/* Row 2: Scrolling Right */}
-        <div className="flex gap-3 sm:gap-4 marquee-track-reverse w-max py-1.5 mt-3 sm:mt-4">
-          {marqueeRow2.map((item, idx) => (
-            <ReviewCard key={`r2-${item.id}-${idx}`} item={item} />
+        {/* Row 2 */}
+        <div
+          ref={row2Ref}
+          onClick={() => { if (!isPaused) setIsPaused(true); }}
+          className={
+            isPaused
+              ? "flex gap-3 sm:gap-4 overflow-x-auto snap-x snap-mandatory px-4 sm:px-10 py-1.5 mt-3 sm:mt-4 no-scrollbar cursor-grab active:cursor-grabbing"
+              : "flex gap-3 sm:gap-4 marquee-track-reverse w-max py-1.5 mt-3 sm:mt-4 cursor-pointer"
+          }
+        >
+          {(isPaused ? row2 : marqueeRow2).map((item, idx) => (
+            <div key={`r2-${item.id}-${idx}`} className="snap-start shrink-0">
+              <ReviewCard item={item} />
+            </div>
           ))}
         </div>
       </div>

@@ -49,6 +49,22 @@ const ALL_FIELDS: TemplateFieldFlags = {
 
 export const CATALOG: CatalogTemplate[] = [
   {
+    slug: "minimalist-ivory-union",
+    name: "Minimalist Ivory Union",
+    occasion: "All Religions · Wedding",
+    tagline: "Ivory Silk, Faceless Art & Pull-to-Reveal Date",
+    description:
+      "A clean, minimalist animated Indian wedding invitation designed for all faiths — featuring faceless couple illustration, pull-the-ribbon date reveal, live countdown, events, Google Maps and RSVP.",
+    image: "/site-10/cover.jpg",
+    variant: "ivory",
+    palette: { bg: "#FAF6F0", ink: "#24201C", accent: "#C5A059", muted: "#F3ECE1" },
+    coverImage: "/site-10/cover.jpg",
+    fields: { ...ALL_FIELDS, music: true },
+    demoUrl: "/site-10",
+    badge: "Latest",
+    price: 999,
+  },
+  {
     slug: "royal-floral-garden",
     name: "Royal Floral Garden",
     occasion: "Royal Wedding · Vivah",
