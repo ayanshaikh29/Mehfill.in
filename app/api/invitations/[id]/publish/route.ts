@@ -109,7 +109,7 @@ export async function POST(request: Request, ctx: Ctx) {
 
   if (error) return err("Could not publish. Please try again.", 500);
 
-  void sendAdminWhatsApp(
+  await sendAdminWhatsApp(
     `Invitation Published Live!\nCouple: ${c.brideName} & ${c.groomName}\nTemplate: ${invitation.template_slug}\nLive URL: https://mehfill.in/i/${slug}`
   );
 

@@ -70,7 +70,7 @@ export async function POST(request: Request) {
     .single();
   if (error) return err("Could not submit your brief. Please try again.", 500);
 
-  void sendAdminWhatsApp(
+  await sendAdminWhatsApp(
     `New Premium Customisation Brief!\nUser: ${user.email || "-"}\nBrief: ${brief.slice(0, 220)}\nAdmin: https://mehfill.in/admin`
   );
 

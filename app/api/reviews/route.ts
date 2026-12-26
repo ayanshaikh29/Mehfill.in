@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     }
 
     const stars = "★".repeat(rating) + "☆".repeat(5 - rating);
-    void sendAdminWhatsApp(
+    await sendAdminWhatsApp(
       `New Customer Review!\n${stars} (${rating}/5)\nFrom: ${name}${city ? ` (${city})` : ""}\n"${message}"`
     );
 

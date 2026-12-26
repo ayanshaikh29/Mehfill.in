@@ -184,7 +184,7 @@ export async function POST(request: Request) {
       });
     }
 
-    void sendAdminWhatsApp(
+    await sendAdminWhatsApp(
       `New UPI Payment Pending Verification!\nName: ${customer_name}\nAmount: Rs.${amount}\nPlan: ${plan}\nTemplate: ${template_slug || "-"}\nUTR: ${txn_id}\nWA: ${whatsapp}\nApprove: https://mehfill.in/admin`
     );
 

@@ -95,7 +95,7 @@ export async function POST(request: Request) {
       screenshot,
       context,
     });
-    void sendAdminWhatsApp(
+    await sendAdminWhatsApp(
       `New Support Ticket!\nUser: ${user?.email || "Guest"}\nTemplate: ${context.templateSlug || "-"}\nIssue: ${description.slice(0, 220)}\nAdmin: https://mehfill.in/admin/support`
     );
     return NextResponse.json({

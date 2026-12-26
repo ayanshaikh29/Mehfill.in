@@ -182,7 +182,7 @@ export async function POST(request: Request) {
       return err("Could not create your order. Please try again.", 500);
     }
 
-    void sendAdminWhatsApp(
+    await sendAdminWhatsApp(
       `Checkout Started (Pending Payment)\nEmail: ${user.email || "-"}\nAmount: Rs.${payable}\nTemplate: ${template.name}\nPlan: ${plan.name}\nAdmin: https://mehfill.in/admin`
     );
 

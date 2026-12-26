@@ -90,7 +90,7 @@ export async function POST(request: Request) {
   });
   if (error) return err("Could not save your RSVP. Please try again.", 500);
 
-  void sendAdminWhatsApp(
+  await sendAdminWhatsApp(
     `New RSVP Received!\nGuest: ${guestName} (${guestCount} guests)\nStatus: ${attending}\nInvite: https://mehfill.in/i/${slug}`
   );
 

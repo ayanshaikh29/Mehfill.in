@@ -46,7 +46,7 @@ export async function POST(request: Request) {
     const { error } = await admin.auth.admin.updateUserById(userId, { email_confirm: true });
     if (error) return NextResponse.json({ error: "Confirm failed." }, { status: 500 });
 
-    void sendAdminWhatsApp(
+    await sendAdminWhatsApp(
       `New Customer Account Created!\nEmail: ${userData.user.email || "-"}\nTime: ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}\nAdmin: https://mehfill.in/admin`
     );
 

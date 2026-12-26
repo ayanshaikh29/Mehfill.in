@@ -87,7 +87,7 @@ export async function POST(request: Request) {
   // Coupon usage counts only on successful payment.
   if (order.coupon_code) void markCouponUsed(order.coupon_code);
 
-  void sendAdminWhatsApp(
+  await sendAdminWhatsApp(
     `New Razorpay Payment Received!\nEmail: ${user.email || "-"}\nAmount: Rs.${order.amount}\nTemplate: ${order.template_slug || "-"}\nOrder ID: ${order.id}\nAdmin: https://mehfill.in/admin`
   );
 
