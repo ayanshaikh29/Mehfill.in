@@ -74,8 +74,43 @@ export default function Testimonials() {
   const marqueeRow2 = [...row2, ...row2, ...row2, ...row2];
 
   const [isPaused, setIsPaused] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [rvName, setRvName] = useState("");
+  const [rvCity, setRvCity] = useState("");
+  const [rvRating, setRvRating] = useState(5);
+  const [rvMsg, setRvMsg] = useState("");
+  const [rvBusy, setRvBusy] = useState(false);
+  const [rvDone, setRvDone] = useState(false);
+  const [rvErr, setRvErr] = useState("");
   const row1Ref = useRef<HTMLDivElement>(null);
   const row2Ref = useRef<HTMLDivElement>(null);
+
+  const submitReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setRvErr("");
+    if (!rvName.trim() || rvMsg.trim().length < 5) {
+      setRvErr("Please enter your name and a short review.");
+      return;
+    }
+    setRvBusy(true);
+    try {
+      const res = await fetch("/api/reviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: rvName, city: rvCity, rating: rvRating, message: rvMsg }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not submit.");
+      setRvDone(true);
+      setRvName("");
+      setRvCity("");
+      setRvMsg("");
+    } catch (err) {
+      setRvErr(err instanceof Error ? err.message : "Could not submit.");
+    } finally {
+      setRvBusy(false);
+    }
+  };
 
   const scrollByCard = (dir: -1 | 1) => {
     const delta = dir * 320;
@@ -189,8 +224,93 @@ export default function Testimonials() {
           >
             All 9 Designs <ArrowRight className="h-3 w-3" />
           </Link>
+          <span className="text-charcoal/30 hidden sm:inline">&bull;</span>
+          <button
+            type="button"
+            onClick={() => { setReviewOpen(true); setRvDone(false); setRvErr(""); }}
+            className="font-bold text-charcoal hover:text-terracotta inline-flex items-center gap-1 underline underline-offset-2 cursor-pointer"
+          >
+            Write a Review
+          </button>
         </div>
       </div>
+
+      {/* Write a Review Modal */}
+      {reviewOpen && (
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+          <div className="w-full max-w-md rounded-2xl bg-[#FAF6F0] border border-charcoal/15 p-6 shadow-2xl text-left">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-serif text-2xl text-charcoal">Share Your Experience</h3>
+              <button
+                type="button"
+                onClick={() => setReviewOpen(false)}
+                className="text-charcoal/60 hover:text-charcoal text-lg px-2 cursor-pointer"
+                aria-label="Close review modal"
+              >
+                ✕
+              </button>
+            </div>
+            {rvDone ? (
+              <div className="py-6 text-center space-y-2">
+                <p className="text-lg font-serif text-charcoal">Thank you for your lovely review!</p>
+                <p className="text-xs text-charcoal/65">Your feedback has been sent to the Mehfill.in team.</p>
+                <button
+                  type="button"
+                  onClick={() => setReviewOpen(false)}
+                  className="mt-3 rounded-full bg-charcoal text-white px-5 py-2 text-xs font-bold cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={submitReview} className="space-y-3">
+                <div className="flex items-center gap-1">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => setRvRating(n)}
+                      className={`text-2xl cursor-pointer ${n <= rvRating ? "text-amber-500" : "text-charcoal/20"}`}
+                      aria-label={`${n} star`}
+                    >
+                      ★
+                    </button>
+                  ))}
+                </div>
+                <input
+                  value={rvName}
+                  onChange={(e) => setRvName(e.target.value)}
+                  placeholder="Your Name *"
+                  className="w-full rounded-xl border border-charcoal/15 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-terracotta"
+                  required
+                />
+                <input
+                  value={rvCity}
+                  onChange={(e) => setRvCity(e.target.value)}
+                  placeholder="City (Optional)"
+                  className="w-full rounded-xl border border-charcoal/15 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-terracotta"
+                />
+                <textarea
+                  value={rvMsg}
+                  onChange={(e) => setRvMsg(e.target.value)}
+                  placeholder="How was your experience with Mehfill.in? *"
+                  rows={3}
+                  className="w-full rounded-xl border border-charcoal/15 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-terracotta"
+                  required
+                />
+                {rvErr && <p className="text-xs text-red-700 font-semibold">{rvErr}</p>}
+                <button
+                  type="submit"
+                  disabled={rvBusy}
+                  className="w-full rounded-full bg-charcoal hover:bg-terracotta text-white py-2.5 text-xs font-bold tracking-wider uppercase transition-colors disabled:opacity-50 cursor-pointer"
+                >
+                  {rvBusy ? "Sending..." : "Submit Review"}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 }
