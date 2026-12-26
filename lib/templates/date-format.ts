@@ -131,15 +131,7 @@ export function dateVariants(iso: string): DateVariant[] {
     { en: `${monthAbbrUpper} ${d}`, ur: `${monthUr} ${d}` },
   ];
 
-  // Drop duplicate pairs while preserving order.
-  const seen = new Set<string>();
-  return list.filter((v) => {
-    if (!v.en || !v.ur) return false;
-    const key = `${v.en}\u0000${v.ur}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
+  return list;
 }
 
 /** Bare weekday display forms of a date: full, abbreviated, uppercase, Urdu. */
@@ -202,7 +194,13 @@ export function dateTokenPairs(
   pairs.push(...pairForms(dateVariants(demoIso), dateVariants(customerIso!), false));
   pairs.push(...pairForms(weekdayVariants(demoIso), weekdayVariants(customerIso!), true));
   pairs.push(...pairForms(monthVariants(demoIso), monthVariants(customerIso!), true));
-  return pairs;
+  const seen = new Set<string>();
+  return pairs.filter((p) => {
+    const key = `${p.from}\u0000${p.to}\u0000${p.word ? 1 : 0}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 export function weekdayLongOf(iso?: string | null): string {

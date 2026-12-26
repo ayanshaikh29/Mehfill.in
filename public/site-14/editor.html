@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>मराठी लग्नपत्रिका Editor — Royal Paithani</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Tiro+Devanagari+Marathi&family=Yatra+One&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6EFE3;
+      --surface: #FFFDF8;
+      --soft: #EFE5D3;
+      --border: rgba(67, 17, 38, 0.18);
+      --wine: #290916;
+      --wine-mid: #4A132B;
+      --gold: #E0A83A;
+      --emerald: #0E3D37;
+      --ink: #27131B;
+      --muted: #6C525A;
+      --danger: #9B2C2C;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Poppins', 'Tiro Devanagari Marathi', sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; display: flex; flex-direction: column; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40; background: var(--wine); color: #FBF4E6;
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border-bottom: 1px solid rgba(244,206,114,0.45); box-shadow: 0 4px 18px rgba(0,0,0,0.28);
+    }
+    .brand-title { font-family: 'Yatra One', serif; font-size: 20px; color: #F4CE72; line-height: 1.1; }
+    .brand-sub { font-size: 10px; color: #FBF4E6; opacity: 0.78; letter-spacing: 0.12em; text-transform: uppercase; }
+    .top-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1px solid transparent; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .btn-gold { background: linear-gradient(135deg, #F4CE72, #D99B2C); color: #260714; }
+    .btn-outline { background: rgba(255,255,255,0.08); border-color: rgba(244,206,114,0.45); color: #FBF4E6; }
+    .btn-wine { background: var(--wine); color: #FBF4E6; }
+    .btn-soft { background: var(--soft); border-color: var(--border); color: var(--ink); }
+    .btn-danger { background: rgba(155,44,44,0.1); border-color: rgba(155,44,44,0.28); color: var(--danger); }
+
+    .mode-switch { display: flex; background: var(--soft); border-bottom: 1px solid var(--border); padding: 6px 12px; gap: 6px; position: sticky; top: 60px; z-index: 35; }
+    .mode-btn { flex: 1; padding: 9px 12px; border-radius: 999px; border: none; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .mode-btn.active { background: var(--wine); color: #F4CE72; }
+
+    .workspace { flex: 1; display: grid; grid-template-columns: 1fr; min-height: calc(100vh - 60px); }
+    .editor-pane { display: flex; flex-direction: column; padding-bottom: 84px; }
+    .section-tabs { display: flex; gap: 6px; padding: 12px 14px; overflow-x: auto; background: var(--surface); border-bottom: 1px solid var(--border); scrollbar-width: none; }
+    .section-tabs::-webkit-scrollbar { display: none; }
+    .sec-tab { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .sec-tab.active { background: var(--wine-mid); color: #F4CE72; border-color: var(--wine-mid); }
+
+    .form-scroll { padding: 16px 14px 28px; display: flex; flex-direction: column; gap: 14px; }
+    .panel-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; box-shadow: 0 4px 14px rgba(41,9,22,0.05); }
+    .panel-title { font-family: 'Yatra One', serif; font-size: 20px; color: var(--wine); margin-bottom: 4px; }
+    .panel-desc { font-size: 12px; color: var(--muted); margin-bottom: 14px; line-height: 1.45; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label { display: block; font-size: 11px; font-weight: 600; color: #4A2434; margin-bottom: 5px; }
+    .field input, .field select, .field textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(67,17,38,0.25); background: #FCF8F0; color: var(--ink); font-family: inherit; font-size: 13.5px; outline: none; }
+    .field textarea { min-height: 78px; resize: vertical; line-height: 1.45; }
+
+    .event-card { background: #FAF3E6; border: 1px solid rgba(200,152,62,0.35); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .event-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .event-title { font-size: 12px; font-weight: 700; color: var(--wine-mid); }
+
+    .img-slot { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: #FAF3E6; margin-bottom: 10px; }
+    .img-thumb { width: 58px; height: 58px; border-radius: 8px; object-fit: cover; border: 1px solid rgba(67,17,38,0.25); flex-shrink: 0; }
+
+    .preview-pane { display: none; flex-direction: column; align-items: center; background: radial-gradient(circle at 30% 20%, #4A132B 0%, #240714 60%, #14030B 100%); padding: 12px 12px 24px; }
+    .preview-toolbar { width: 100%; max-width: 420px; display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: none; }
+    .preview-toolbar::-webkit-scrollbar { display: none; }
+    .jump-chip { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(244,206,114,0.45); background: rgba(41,9,22,0.75); color: #F4CE72; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .phone-frame { width: 100%; max-width: 400px; height: calc(100vh - 180px); min-height: 600px; background: #14050C; border-radius: 34px; padding: 10px; box-shadow: 0 24px 60px rgba(0,0,0,0.48), 0 0 0 1px rgba(244,206,114,0.3); display: flex; }
+    .phone-screen { flex: 1; width: 100%; border: none; border-radius: 25px; background: #FBF4E6; }
+
+    .sticky-footer { position: fixed; bottom: 0; left: 0; right: 0; z-index: 45; background: rgba(255,253,248,0.96); backdrop-filter: blur(10px); border-top: 1px solid var(--border); padding: 10px 14px; display: flex; gap: 8px; }
+    .toast { position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%) translateY(16px); background: var(--wine); color: #F4CE72; border: 1px solid rgba(244,206,114,0.55); padding: 10px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 500; z-index: 99; opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    body.show-preview .editor-pane { display: none; }
+    body.show-preview .preview-pane { display: flex; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    @media (min-width: 960px) {
+      .mode-switch { display: none; }
+      .workspace { grid-template-columns: minmax(440px, 540px) 1fr; }
+      .editor-pane { display: flex !important; border-right: 1px solid var(--border); height: calc(100vh - 61px); overflow-y: auto; }
+      .preview-pane { display: flex !important; position: sticky; top: 61px; height: calc(100vh - 61px); justify-content: center; }
+      .phone-frame { height: calc(100vh - 140px); max-height: 760px; }
+      .sticky-footer { right: auto; width: minmax(440px, 540px); max-width: 540px; }
+    }
+    @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div>
+      <div class="brand-title">मराठी लग्नपत्रिका Editor</div>
+      <div class="brand-sub">Royal Paithani Live Studio</div>
+    </div>
+    <div class="top-actions">
+      <button id="topResetBtn" class="btn btn-outline" type="button">Reset</button>
+      <button id="topExportBtn" class="btn btn-gold" type="button">Export</button>
+    </div>
+  </header>
+
+  <nav class="mode-switch">
+    <button id="modeEditBtn" class="mode-btn active" type="button">Edit Details</button>
+    <button id="modePreviewBtn" class="mode-btn" type="button">Live Preview</button>
+  </nav>
+
+  <div class="workspace">
+    <section class="editor-pane">
+      <div class="section-tabs">
+        <button class="sec-tab active" data-tab="couple" type="button">मोहोर व नावे</button>
+        <button class="sec-tab" data-tab="story" type="button">आमंत्रण</button>
+        <button class="sec-tab" data-tab="events" type="button">सोहळे</button>
+        <button class="sec-tab" data-tab="venue" type="button">स्थळ</button>
+        <button class="sec-tab" data-tab="countdown" type="button">मुहूर्त Timer</button>
+        <button class="sec-tab" data-tab="rsvp" type="button">RSVP</button>
+        <button class="sec-tab" data-tab="photos" type="button">फोटो</button>
+        <button class="sec-tab" data-tab="export" type="button">Export</button>
+      </div>
+
+      <div class="form-scroll">
+        <div class="tab-panel active" id="panel-couple">
+          <div class="panel-card">
+            <h2 class="panel-title">वधू - वर आणि सुरुवातीची मोहोर</h2>
+            <p class="panel-desc">नावे, तारीख आणि मोहोर बदला — Live Preview मध्ये त्वरित दिसेल.</p>
+            <div class="field"><label>मंगलमंत्र</label><input type="text" data-path="meta.mantra" /></div>
+            <div class="grid-2">
+              <div class="field"><label>वधूचे नाव</label><input type="text" data-path="couple.bride" /></div>
+              <div class="field"><label>वराचे नाव</label><input type="text" data-path="couple.groom" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>मधला शब्द</label><input type="text" data-path="couple.separator" /></div>
+              <div class="field"><label>लग्नाची तारीख</label><input type="text" data-path="couple.dateText" /></div>
+            </div>
+            <div class="field"><label>स्थळ / शहर</label><input type="text" data-path="couple.cityText" /></div>
+            <div class="grid-2">
+              <div class="field"><label>मोहोर मुख्य अक्षर</label><input type="text" data-path="meta.sealMain" maxlength="4" /></div>
+              <div class="field"><label>मोहोर लहान ओळ</label><input type="text" data-path="meta.sealSub" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>सुरुवात बटण</label><input type="text" data-path="meta.openBtnText" /></div>
+              <div class="field"><label>Hero टॅग</label><input type="text" data-path="couple.eyebrow" /></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="panel-story">
+          <div class="panel-card">
+            <h2 class="panel-title">मंगलमय सुरुवात आणि आशीर्वाद</h2>
+            <div class="field"><label>विभाग टॅग</label><input type="text" data-path="story.tag" /></div>
+            <div class="field"><label>शीर्षक</label><input type="text" data-path="story.title" /></div>
+            <div class="field"><label>मराठी ओळ / काव्य</label><textarea data-path="story.verse" style="min-height:95px;"></textarea></div>
+            <div class="field"><label>आमंत्रण मजकूर</label><textarea data-path="story.body"></textarea></div>
+            <div class="grid-2">
+              <div class="field"><label>आशीर्वाद बटण मजकूर</label><input type="text" data-path="story.blessingBtnText" /></div>
+              <div class="field"><label>सुरुवातीचे आशीर्वाद संख्या</label><input type="number" data-path="story.initialBlessings" /></div>
+            </div>
+            <div class="field"><label>जोडप्याच्या फोटोवरील ओळ</label><input type="text" data-path="story.coupleCaption" /></div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="panel-events">
+          <div class="panel-card">
+            <h2 class="panel-title">लग्नाचे सोहळे (Timeline)</h2>
+            <div class="grid-2">
+              <div class="field"><label>तारखेचा टॅग</label><input type="text" data-path="eventsSection.tag" /></div>
+              <div class="field"><label>शीर्षक</label><input type="text" data-path="eventsSection.title" /></div>
+            </div>
+            <div class="field"><label>कॅलेंडर बटण</label><input type="text" data-path="eventsSection.calendarBtnText" /></div>
+          </div>
+          <div id="eventsListWrap" style="margin-top:12px;"></div>
+          <button id="addEventBtn" class="btn btn-wine" type="button" style="width:100%; padding:12px;">+ नवीन सोहळा जोडा</button>
+        </div>
+
+        <div class="tab-panel" id="panel-venue">
+          <div class="panel-card">
+            <h2 class="panel-title">विवाह स्थळ</h2>
+            <div class="field"><label>स्थळाचे नाव</label><input type="text" data-path="venue.name" /></div>
+            <div class="field"><label>शहर व राज्य</label><input type="text" data-path="venue.city" /></div>
+            <div class="field"><label>माहिती</label><textarea data-path="venue.description"></textarea></div>
+            <div class="field"><label>Google Maps लिंक</label><input type="url" data-path="venue.mapUrl" /></div>
+            <div class="field"><label>बटण मजकूर</label><input type="text" data-path="venue.mapBtnText" /></div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="panel-countdown">
+          <div class="panel-card">
+            <h2 class="panel-title">मंगल घटिका (Countdown)</h2>
+            <div class="field"><label>तारीख / मुहूर्त लेबल</label><input type="text" data-path="countdown.tag" /></div>
+            <div class="field"><label>शीर्षक</label><input type="text" data-path="countdown.title" /></div>
+            <div class="field"><label>मुहूर्त तारीख व वेळ</label><input type="datetime-local" data-path="countdown.targetDateTime" /></div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="panel-rsvp">
+          <div class="panel-card">
+            <h2 class="panel-title">RSVP व WhatsApp</h2>
+            <p class="panel-desc">WhatsApp नंबर टाकल्यास (उदा. 919876543210) थेट WhatsApp वर पाठवण्याचे बटण दिसेल.</p>
+            <div class="grid-2">
+              <div class="field"><label>शीर्षक</label><input type="text" data-path="rsvp.title" /></div>
+              <div class="field"><label>उपशीर्षक</label><input type="text" data-path="rsvp.subtitle" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>होकार पर्याय</label><input type="text" data-path="rsvp.acceptLabel" /></div>
+              <div class="field"><label>शुभेच्छा पर्याय</label><input type="text" data-path="rsvp.declineLabel" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>WhatsApp नंबर (Optional)</label><input type="tel" data-path="rsvp.whatsappNumber" placeholder="919876543210" /></div>
+              <div class="field"><label>Footer नावे</label><input type="text" data-path="rsvp.footerNames" /></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="panel-photos">
+          <div class="panel-card">
+            <h2 class="panel-title">फोटो बदला (Optional)</h2>
+            <p class="panel-desc">तुमचे स्वतःचे फोटो अपलोड करा — मोबाइलवर जलद उघडण्यासाठी ऑटो-कंप्रेस होतात.</p>
+            <div id="photoSlots"></div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="panel-export">
+          <div class="panel-card">
+            <h2 class="panel-title">Save आणि Export</h2>
+            <p class="panel-desc"><strong>Download marathi-data.js</strong> क्लिक करा आणि फोल्डरमधील जुनी फाइल बदला.</p>
+            <div class="grid-2">
+              <button id="expJsBtn" class="btn btn-wine" type="button">Download marathi-data.js</button>
+              <button id="expJsonBtn" class="btn btn-soft" type="button">Download JSON Backup</button>
+            </div>
+            <div class="field" style="margin-top:14px;">
+              <label>Import JSON Backup</label>
+              <input id="importJsonInput" type="file" accept=".json,application/json" style="font-size:12px;" />
+            </div>
+            <button id="expResetBtn" class="btn btn-danger" type="button" style="width:100%; margin-top:12px;">Default Reset करा (अक्षदा आणि मल्हार)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="preview-pane">
+      <div class="preview-toolbar">
+        <button class="jump-chip" data-jump="SHOW_INTRO" type="button">✨ मोहोर Intro</button>
+        <button class="jump-chip" data-jump="hero" type="button">Hero</button>
+        <button class="jump-chip" data-jump="story" type="button">आमंत्रण</button>
+        <button class="jump-chip" data-jump="events" type="button">सोहळे</button>
+        <button class="jump-chip" data-jump="venue" type="button">स्थळ</button>
+        <button class="jump-chip" data-jump="countdown" type="button">घटिका</button>
+        <button class="jump-chip" data-jump="rsvp" type="button">RSVP</button>
+      </div>
+      <div class="phone-frame">
+        <iframe id="previewFrame" class="phone-screen" title="Live Marathi Preview" src="index.html?preview=1"></iframe>
+      </div>
+    </section>
+  </div>
+
+  <footer class="sticky-footer">
+    <button id="saveLocalBtn" class="btn btn-soft" type="button" style="flex:1;">Save Preview</button>
+    <button id="footerExportBtn" class="btn btn-wine" type="button" style="flex:1.4;">Download marathi-data.js</button>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="marathi-data.js"></script>
+  <script>
+    (function () {
+      const STORAGE_KEY = 'mehfill_marathi_data_v1';
+      const defaultData = JSON.parse(JSON.stringify(window.MARATHI_DATA || {}));
+      let data = (() => { try { const r = localStorage.getItem(STORAGE_KEY); if (r) return JSON.parse(r); } catch(e){} return JSON.parse(JSON.stringify(defaultData)); })();
+
+      const frame = document.getElementById('previewFrame'), toast = document.getElementById('toast');
+      let tmr = null;
+      function showToast(m) { toast.textContent = m; toast.classList.add('show'); clearTimeout(tmr); tmr = setTimeout(()=>toast.classList.remove('show'), 2600); }
+      function getP(o,p){ return p.split('.').reduce((a,k)=>(a&&a[k]!==undefined?a[k]:''),o); }
+      function setP(o,p,v){ const ks=p.split('.'); let c=o; for(let i=0;i<ks.length-1;i++){ if(!c[ks[i]]) c[ks[i]]={}; c=c[ks[i]]; } c[ks[ks.length-1]]=v; }
+      function saveLocal(s){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); if(!s) showToast('Preview जतन केले!'); }catch(e){} }
+      function push(){ try{ if(frame && frame.contentWindow) frame.contentWindow.postMessage({type:'UPDATE_DATA', payload:data}, '*'); }catch(e){} }
+      function escA(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+      function renderEvents() {
+        const w = document.getElementById('eventsListWrap'); w.innerHTML = '';
+        (data.eventsSection.events || []).forEach((ev, i) => {
+          const c = document.createElement('div'); c.className = 'event-card';
+          c.innerHTML = `
+            <div class="event-head">
+              <span class="event-title">सोहळा ${i+1}</span>
+              <button class="btn btn-danger" type="button" data-del="${i}" style="padding:4px 10px; font-size:11px;">काढा</button>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>नाव</label><input type="text" value="${escA(ev.name)}" data-ev="${i}:name" /></div>
+              <div class="field"><label>दिवस व वेळ</label><input type="text" value="${escA(ev.dateText)}" data-ev="${i}:dateText" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>स्थळ</label><input type="text" value="${escA(ev.place)}" data-ev="${i}:place" /></div>
+              <div class="field"><label>आयकॉन</label>
+                <select data-ev="${i}:icon">
+                  <option value="haldi" ${ev.icon==='haldi'?'selected':''}>हळद-कुंकू थाळी</option>
+                  <option value="sangeet" ${ev.icon==='sangeet'?'selected':''}>ढोलकी (संगीत)</option>
+                  <option value="wedding" ${ev.icon==='wedding'?'selected':''}>पैठणी व मुंडावळ्या</option>
+                </select>
+              </div>
+            </div>
+          `;
+          w.appendChild(c);
+        });
+        w.querySelectorAll('[data-ev]').forEach((el) => {
+          const fn = () => { const [i,k]=el.dataset.ev.split(':'); data.eventsSection.events[Number(i)][k]=el.value; saveLocal(true); push(); };
+          el.addEventListener('input', fn); el.addEventListener('change', fn);
+        });
+        w.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
+          if (data.eventsSection.events.length <= 1) { showToast('किमान १ सोहळा आवश्यक आहे.'); return; }
+          data.eventsSection.events.splice(Number(b.dataset.del), 1); renderEvents(); saveLocal(true); push();
+        }));
+      }
+      document.getElementById('addEventBtn').addEventListener('click', () => {
+        data.eventsSection.events.push({ dateText:'मंगळवार, १४ डिसेंबर · सायं. ७:३०', name:'स्वागत समारंभ', place:'पेशवे दालन', icon:'haldi', calStart:'2027-12-14T19:30', calEnd:'2027-12-14T22:30' });
+        renderEvents(); saveLocal(true); push(); showToast('नवीन सोहळा जोडला!');
+      });
+
+      const PMETA = [
+        { key:'wadaHero', label:'Hero वाडा बॅकग्राउंड' },
+        { key:'couplePhoto', label:'वधू-वर फोटो' },
+        { key:'venuePhoto', label:'विवाह स्थळ फोटो' }
+      ];
+      function compress(file, cb) {
+        const rd = new FileReader(); rd.onload = (e) => { const im = new Image(); im.onload = () => { const sc=Math.min(1,960/im.width), cv=document.createElement('canvas'); cv.width=Math.round(im.width*sc); cv.height=Math.round(im.height*sc); cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height); cb(cv.toDataURL('image/jpeg',0.82)); }; im.src=e.target.result; }; rd.readAsDataURL(file);
+      }
+      function renderPhotos() {
+        const w = document.getElementById('photoSlots'); w.innerHTML = '';
+        PMETA.forEach((s) => {
+          const row = document.createElement('div'); row.className = 'img-slot';
+          row.innerHTML = `<img class="img-thumb" src="${escA(data.images[s.key]||'')}" alt="${escA(s.label)}" /><div style="flex:1;"><div style="font-size:13px;font-weight:600;">${escA(s.label)}</div><div style="margin-top:6px;display:flex;gap:6px;"><label class="btn btn-soft" style="padding:5px 10px;font-size:11px;cursor:pointer;">Upload<input type="file" accept="image/*" data-pk="${s.key}" style="display:none;"/></label><button class="btn btn-danger" type="button" data-rp="${s.key}" style="padding:5px 10px;font-size:11px;">Default</button></div></div>`;
+          w.appendChild(row);
+        });
+        w.querySelectorAll('[data-pk]').forEach((inp)=>inp.addEventListener('change',(e)=>{const f=e.target.files&&e.target.files[0]; if(!f)return; compress(f,(u)=>{data.images[inp.dataset.pk]=u;renderPhotos();saveLocal(true);push();showToast('फोटो अपडेट झाला!');});}));
+        w.querySelectorAll('[data-rp]').forEach((b)=>b.addEventListener('click',()=>{data.images[b.dataset.rp]=defaultData.images[b.dataset.rp];renderPhotos();saveLocal(true);push();showToast('Default फोटो सेट केला.');}));
+      }
+
+      function syncAll() {
+        document.querySelectorAll('[data-path]').forEach((el) => { el.value = getP(data, el.dataset.path); });
+        renderEvents(); renderPhotos();
+      }
+      document.querySelectorAll('[data-path]').forEach((el) => {
+        const fn = () => { setP(data, el.dataset.path, el.type==='number' ? Number(el.value) : el.value); saveLocal(true); push(); };
+        el.addEventListener('input', fn); el.addEventListener('change', fn);
+      });
+
+      document.querySelectorAll('.sec-tab').forEach((t)=>t.addEventListener('click',()=>{
+        document.querySelectorAll('.sec-tab').forEach((x)=>x.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach((x)=>x.classList.remove('active'));
+        t.classList.add('active'); document.getElementById('panel-'+t.dataset.tab).classList.add('active');
+      }));
+
+      document.getElementById('modeEditBtn').addEventListener('click',()=>{document.body.classList.remove('show-preview');document.getElementById('modeEditBtn').classList.add('active');document.getElementById('modePreviewBtn').classList.remove('active');});
+      document.getElementById('modePreviewBtn').addEventListener('click',()=>{document.body.classList.add('show-preview');document.getElementById('modePreviewBtn').classList.add('active');document.getElementById('modeEditBtn').classList.remove('active');push();});
+
+      document.querySelectorAll('[data-jump]').forEach((c)=>c.addEventListener('click',()=>{
+        const t = c.dataset.jump;
+        if (!frame || !frame.contentWindow) return;
+        frame.contentWindow.postMessage(t==='SHOW_INTRO' ? {type:'SHOW_INTRO'} : {type:'JUMP_TO', section:t}, '*');
+      }));
+
+      function dl(txt, name, mime){ const b=new Blob([txt],{type:mime}), u=URL.createObjectURL(b), a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(()=>URL.revokeObjectURL(u),1000); }
+      function expJs(){ dl(`window.MARATHI_DATA = ${JSON.stringify(data, null, 2)};\n`, 'marathi-data.js', 'application/javascript;charset=utf-8'); showToast('marathi-data.js डाउनलोड झाले!'); }
+      function reset(){ data=JSON.parse(JSON.stringify(defaultData)); try{localStorage.removeItem(STORAGE_KEY);}catch(e){} syncAll(); push(); showToast('Default वर Reset केले!'); }
+
+      document.getElementById('saveLocalBtn').addEventListener('click',()=>{saveLocal(false);push();});
+      document.getElementById('topExportBtn').addEventListener('click',expJs);
+      document.getElementById('footerExportBtn').addEventListener('click',expJs);
+      document.getElementById('expJsBtn').addEventListener('click',expJs);
+      document.getElementById('expJsonBtn').addEventListener('click',()=>{dl(JSON.stringify(data,null,2),'marathi-backup.json','application/json');showToast('JSON Backup डाउनलोड झाले!');});
+      document.getElementById('topResetBtn').addEventListener('click',reset);
+      document.getElementById('expResetBtn').addEventListener('click',reset);
+      document.getElementById('importJsonInput').addEventListener('change',(e)=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const p=JSON.parse(String(r.result));if(!p.couple)throw 1;data=p;syncAll();saveLocal(true);push();showToast('Backup Import झाले!');}catch(err){showToast('अवैध JSON फाइल.');}};r.readAsText(f);});
+
+      frame.addEventListener('load', () => setTimeout(push, 150));
+      syncAll();
+    })();
+  </script>
+</body>
+</html>

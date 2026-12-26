@@ -13,7 +13,7 @@
     hide.textContent = "html,body{visibility:hidden!important;background:#e6e5e2!important;overflow:hidden!important;height:100%!important;margin:0!important;}";
     document.head.appendChild(hide);
 
-    var m = p.match(/\/(site-(?:10|[1-9]))(?:\/|$)/);
+    var m = p.match(/\/(site-(?:1[0-4]|[1-9]))(?:\/|$)/);
     var site = m ? m[1] : "site-9";
     var rawSrc = "/" + site + "/index.html?raw=1";
 

@@ -72,7 +72,7 @@ const nextConfig: NextConfig = {
       },
       // Static demo sites (/site-1..9) are framed inside the same-origin
       // iPhone mockup viewer (/demo/[slug]). Override DENY with SAMEORIGIN.
-      ...["site-1", "site-2", "site-3", "site-4", "site-5", "site-6", "site-7", "site-8", "site-9", "site-10"].flatMap((s) => [
+      ...["site-1", "site-2", "site-3", "site-4", "site-5", "site-6", "site-7", "site-8", "site-9", "site-10", "site-11", "site-12", "site-13", "site-14"].flatMap((s) => [
         {
           source: `/${s}`,
           headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }],
@@ -137,7 +137,7 @@ const nextConfig: NextConfig = {
         // Direct /site-1..9 visits open inside the smooth iPhone mockup viewer (/demo/site-N).
         // Runs in beforeFiles so public/site-N directory doesn't bypass the rewrite;
         // the viewer's iframe loads /site-N/index.html directly.
-        ...["site-1", "site-2", "site-3", "site-4", "site-5", "site-6", "site-7", "site-8", "site-9", "site-10"].flatMap((s) => [
+        ...["site-1", "site-2", "site-3", "site-4", "site-5", "site-6", "site-7", "site-8", "site-9", "site-10", "site-11", "site-12", "site-13", "site-14"].flatMap((s) => [
           { source: `/${s}`, destination: `/demo/${s}` },
           { source: `/${s}/`, destination: `/demo/${s}` },
         ]),

@@ -209,6 +209,64 @@ export function newEvent(): InvitationEvent {
   };
 }
 
+/** Ceremony names that count as the main wedding event. */
+const WEDDING_EVENT_PATTERN =
+  /\b(wedding|nikah|nikkah|vivaah|vivah|shaadi|shadi|marriage|pheras)\b/i;
+
+const PRIMARY_EVENT_NAME = "Wedding Ceremony";
+
+/**
+ * The Date & Time and Venue sections are the single source of truth for the
+ * main celebration, so the ceremony list must always carry a matching wedding
+ * event (on every template). This fills a recognised wedding ceremony (or
+ * creates one) from the saved date, start time, venue and address, leaving
+ * everything the customer has not entered untouched.
+ */
+export function withPrimaryWeddingEvent(content: InvitationContent): InvitationContent {
+  const date = (content.weddingDate || "").trim();
+  const time = (content.startTime || "").trim();
+  const venue = (content.venueName || "").trim();
+  const address = (content.venueAddress || "").trim();
+  const mapsUrl = (content.mapsUrl || "").trim();
+
+  // Nothing entered in the primary sections yet — leave events untouched.
+  if (!date && !time && !venue && !address && !mapsUrl) return content;
+
+  const events = Array.isArray(content.events) ? [...content.events] : [];
+
+  let index = events.findIndex((e) => e && WEDDING_EVENT_PATTERN.test(e.name || ""));
+  // Reuse a blank ceremony slot before creating a new one.
+  if (index === -1) {
+    index = events.findIndex((e) => e && !String(e.name || "").trim());
+  }
+
+  if (index === -1) {
+    // The new wedding ceremony becomes the primary event (cover card).
+    events.unshift({
+      id: crypto.randomUUID(),
+      name: PRIMARY_EVENT_NAME,
+      date,
+      time,
+      venue,
+      address,
+      mapsUrl,
+    });
+    return { ...content, events };
+  }
+
+  const current = events[index];
+  events[index] = {
+    ...current,
+    name: (current.name || "").trim() || PRIMARY_EVENT_NAME,
+    date: date || current.date,
+    time: time || current.time,
+    venue: venue || current.venue,
+    address: address || current.address,
+    mapsUrl: mapsUrl || current.mapsUrl,
+  };
+  return { ...content, events };
+}
+
 export function publicUrl(slug: string) {
   return `https://mehfill.in/i/${slug}`;
 }

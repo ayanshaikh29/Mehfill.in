@@ -45,19 +45,32 @@ body {
 
 /* GPU marquee — runs on compositor thread, zero JS per frame */
 .marquee-track {
-  transform: translateZ(0);
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
   will-change: transform;
   animation: marquee 28s linear infinite;
 }
 .marquee-track-slow {
-  transform: translateZ(0);
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
   will-change: transform;
   animation: marquee 42s linear infinite;
 }
 .marquee-track-reverse {
-  transform: translateZ(0);
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
   will-change: transform;
   animation: marquee-reverse 42s linear infinite;
+}
+
+/* Skip layout/paint for off-screen below-the-fold sections until scrolled near */
+#reviews,
+#occasions,
+#pricing,
+#faq,
+footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
 }
 @keyframes marquee {
   from { transform: translate3d(0, 0, 0); }

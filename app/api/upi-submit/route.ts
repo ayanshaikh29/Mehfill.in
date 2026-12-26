@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { validateCoupon } from "@/lib/coupons";
 import { getPlan } from "@/lib/plans";
+import { sendAdminWhatsApp } from "@/lib/admin-notify";
 
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 
@@ -182,6 +183,10 @@ export async function POST(request: Request) {
         discount,
       });
     }
+
+    void sendAdminWhatsApp(
+      `New UPI Payment Pending Verification!\nName: ${customer_name}\nAmount: Rs.${amount}\nPlan: ${plan}\nTemplate: ${template_slug || "-"}\nUTR: ${txn_id}\nWA: ${whatsapp}\nApprove: https://mehfill.in/admin`
+    );
 
     return NextResponse.json({ ok: true, id: row.id });
   } catch {

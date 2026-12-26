@@ -64,12 +64,22 @@
     }
 
     // Bind [data-bind]
+    var OPTIONAL_KEYS = {
+      "couple.brideParents": true,
+      "couple.groomParents": true,
+      "couple.brideBio": true,
+      "couple.groomBio": true,
+    };
     var nodes = document.querySelectorAll("[data-bind]");
     for (var i = 0; i < nodes.length; i++) {
       var key = nodes[i].getAttribute("data-bind");
       var val = getByPath(data, key);
       if (val !== undefined && val !== null && val !== "") {
         nodes[i].textContent = String(val);
+        if (OPTIONAL_KEYS[key]) nodes[i].style.display = "";
+      } else if (OPTIONAL_KEYS[key]) {
+        nodes[i].textContent = "";
+        nodes[i].style.display = "none";
       }
     }
 

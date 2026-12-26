@@ -105,15 +105,17 @@
   });
 
   function setPlayingUI(on) {
-    musicToggle.classList.toggle('playing', !!on);
-    musicIcon.textContent = on ? '❚❚' : '♪';
+    if (musicToggle) musicToggle.classList.toggle('playing', !!on);
+    if (musicIcon) musicIcon.textContent = on ? '❚❚' : '♪';
     document.body.classList.toggle('playing-music', !!on);
   }
-  musicToggle.addEventListener('click', function (e) {
-    e.stopPropagation();
-    if (audio && !audio.paused) { pauseMusic(); }
-    else { tryPlayMusic(); }
-  });
+  if (musicToggle) {
+    musicToggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (audio && !audio.paused) { pauseMusic(); }
+      else { tryPlayMusic(); }
+    });
+  }
 
   /* ---------- petals (bougainvillea + turquoise) ---------- */
   var canvas = document.getElementById('petals');
@@ -251,9 +253,9 @@
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function updateCountdown() {
     var diff = WEDDING_DATE - new Date();
-    if (diff <= 0) {
+    if (isNaN(diff) || diff <= 0) {
       dEl.textContent = hEl.textContent = mEl.textContent = sEl.textContent = '00';
-      note.textContent = STR[lang].cdDone;
+      note.textContent = isNaN(diff) ? '' : STR[lang].cdDone;
       return;
     }
     var d = Math.floor(diff / 86400000);
@@ -271,31 +273,35 @@
 
   /* ---------- photo slider ---------- */
   var slidesEl = document.getElementById('slides');
-  var slides = slidesEl.querySelectorAll('.slide');
-  var dotsWrap = document.getElementById('slide-dots');
-  var current = 0, autoTimer = null;
-  slides.forEach(function (_, idx) {
-    var dot = document.createElement('button');
-    dot.setAttribute('aria-label', 'Go to photo ' + (idx + 1));
-    if (idx === 0) dot.classList.add('active');
-    dot.addEventListener('click', function () { goTo(idx); restartAuto(); });
-    dotsWrap.appendChild(dot);
-  });
-  var dots = dotsWrap.querySelectorAll('button');
-  function goTo(idx) {
-    slides[current].classList.remove('active');
-    dots[current].classList.remove('active');
-    current = (idx + slides.length) % slides.length;
-    slides[current].classList.add('active');
-    dots[current].classList.add('active');
+  if (slidesEl) {
+    var slides = slidesEl.querySelectorAll('.slide');
+    var dotsWrap = document.getElementById('slide-dots');
+    var current = 0, autoTimer = null;
+    slides.forEach(function (_, idx) {
+      var dot = document.createElement('button');
+      dot.setAttribute('aria-label', 'Go to photo ' + (idx + 1));
+      if (idx === 0) dot.classList.add('active');
+      dot.addEventListener('click', function () { goTo(idx); restartAuto(); });
+      if (dotsWrap) dotsWrap.appendChild(dot);
+    });
+    var dots = dotsWrap ? dotsWrap.querySelectorAll('button') : [];
+    function goTo(idx) {
+      slides[current].classList.remove('active');
+      dots[current].classList.remove('active');
+      current = (idx + slides.length) % slides.length;
+      slides[current].classList.add('active');
+      dots[current].classList.add('active');
+    }
+    function restartAuto() {
+      clearInterval(autoTimer);
+      autoTimer = setInterval(function () { goTo(current + 1); }, 5000);
+    }
+    var prevBtn = document.getElementById('slide-prev');
+    var nextBtn = document.getElementById('slide-next');
+    if (prevBtn) prevBtn.addEventListener('click', function () { goTo(current - 1); restartAuto(); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { goTo(current + 1); restartAuto(); });
+    if (slides.length) restartAuto();
   }
-  function restartAuto() {
-    clearInterval(autoTimer);
-    autoTimer = setInterval(function () { goTo(current + 1); }, 5000);
-  }
-  document.getElementById('slide-prev').addEventListener('click', function () { goTo(current - 1); restartAuto(); });
-  document.getElementById('slide-next').addEventListener('click', function () { goTo(current + 1); restartAuto(); });
-  restartAuto();
 
   /* ---------- scroll reveals ---------- */
   function observeReveals() {
@@ -315,24 +321,28 @@
   /* ---------- custom attendance dropdown (themed) ---------- */
   var attendSelect = document.getElementById('f-attend');
   var csWrap = document.getElementById('attend-select');
-  var csBtn = csWrap.querySelector('.cs-btn');
-  var csValue = csWrap.querySelector('.cs-value');
-  var csList = csWrap.querySelector('.cs-list');
+  var csBtn = csWrap ? csWrap.querySelector('.cs-btn') : null;
+  var csValue = csWrap ? csWrap.querySelector('.cs-value') : null;
+  var csList = csWrap ? csWrap.querySelector('.cs-list') : null;
   var csOptions = [];
-  attendSelect.querySelectorAll('option').forEach(function (op) {
-    csOptions.push({ value: op.value, en: op.getAttribute('data-en') || op.textContent, ur: op.getAttribute('data-ur') || op.textContent });
-  });
-  csOptions.forEach(function (op, idx) {
-    var li = document.createElement('li');
-    li.setAttribute('role', 'option');
-    li.setAttribute('data-idx', idx);
-    if (idx === 0) li.classList.add('placeholder');
-    li.innerHTML = '<span class="cs-tick">✓</span><span class="cs-label"></span>';
-    li.addEventListener('click', function () { setAttendance(op.value); closeCs(); });
-    csList.appendChild(li);
-  });
+  if (attendSelect) {
+    attendSelect.querySelectorAll('option').forEach(function (op) {
+      csOptions.push({ value: op.value, en: op.getAttribute('data-en') || op.textContent, ur: op.getAttribute('data-ur') || op.textContent });
+    });
+  }
+  if (csList) {
+    csOptions.forEach(function (op, idx) {
+      var li = document.createElement('li');
+      li.setAttribute('role', 'option');
+      li.setAttribute('data-idx', idx);
+      if (idx === 0) li.classList.add('placeholder');
+      li.innerHTML = '<span class="cs-tick">✓</span><span class="cs-label"></span>';
+      li.addEventListener('click', function () { setAttendance(op.value); closeCs(); });
+      csList.appendChild(li);
+    });
+  }
   function paintCsLabels() {
-    if (!csList) return;
+    if (!csList || !csValue || !csWrap || !attendSelect) return;
     var items = csList.querySelectorAll('li');
     items.forEach(function (li) {
       var op = csOptions[+li.getAttribute('data-idx')];
@@ -347,27 +357,31 @@
     csWrap.classList.toggle('chosen', attendSelect.value !== '');
   }
   function setAttendance(val) {
+    if (!attendSelect) return;
     attendSelect.value = val;
     try { attendSelect.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
     paintCsLabels();
   }
   function closeCs() {
+    if (!csList || !csBtn || !csWrap) return;
     csList.hidden = true;
     csBtn.setAttribute('aria-expanded', 'false');
     csWrap.classList.remove('open');
   }
-  csBtn.addEventListener('click', function (e) {
-    e.stopPropagation();
-    var willOpen = csList.hidden;
-    document.querySelectorAll('.custom-select.open').forEach(function (o) {
-      o.classList.remove('open');
-      o.querySelector('.cs-list').hidden = true;
+  if (csBtn) {
+    csBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var willOpen = csList.hidden;
+      document.querySelectorAll('.custom-select.open').forEach(function (o) {
+        o.classList.remove('open');
+        o.querySelector('.cs-list').hidden = true;
+      });
+      csList.hidden = !willOpen;
+      csBtn.setAttribute('aria-expanded', String(willOpen));
+      csWrap.classList.toggle('open', willOpen);
     });
-    csList.hidden = !willOpen;
-    csBtn.setAttribute('aria-expanded', String(willOpen));
-    csWrap.classList.toggle('open', willOpen);
-  });
-  document.addEventListener('click', function (e) { if (!csWrap.contains(e.target)) closeCs(); });
+  }
+  document.addEventListener('click', function (e) { if (csWrap && !csWrap.contains(e.target)) closeCs(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCs(); });
   paintCsLabels();
 
@@ -375,12 +389,14 @@
   var toast = document.getElementById('toast');
   var toastTimer = null;
   function showToast(msg, type) {
+    if (!toast) return;
     toast.textContent = msg;
     toast.className = 'toast show ' + (type || '');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toast.className = 'toast'; }, 4200);
   }
-  document.getElementById('rsvp-form').addEventListener('submit', function (e) {
+  var rsvpForm = document.getElementById('rsvp-form');
+  if (rsvpForm) rsvpForm.addEventListener('submit', function (e) {
     e.preventDefault();
     var name = document.getElementById('f-name').value.trim();
     var attend = document.getElementById('f-attend').value;

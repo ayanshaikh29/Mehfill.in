@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Wedding Invitation Editor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F5EFE4;
+      --surface: #FFFDF8;
+      --surface-soft: #EFE6D5;
+      --border: rgba(138, 109, 68, 0.25);
+      --plum: #0E2922;
+      --maroon: #123D32;
+      --gold: #C8A252;
+      --ink: #271B17;
+      --muted: #6C5A50;
+      --forest: #2C4131;
+      --danger: #9B2C2C;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--plum);
+      color: #FBF6EC;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 18px rgba(34, 12, 20, 0.24);
+      border-bottom: 1px solid rgba(197, 161, 98, 0.45);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .brand-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 21px;
+      font-weight: 600;
+      line-height: 1.05;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #E2CCA0;
+      margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-gold { background: #C8A464; color: #241216; }
+    .btn-gold:hover { background: #D4B377; }
+    .btn-outline-light { background: rgba(255,255,255,0.08); border-color: rgba(226,204,160,0.45); color: #FBF6EC; }
+    .btn-outline-light:hover { background: rgba(255,255,255,0.16); }
+    .btn-plum { background: var(--plum); color: #FBF6EC; }
+    .btn-plum:hover { background: #1B4D40; }
+    .btn-soft { background: var(--surface-soft); border-color: var(--border); color: var(--ink); }
+    .btn-danger { background: rgba(155, 44, 44, 0.1); border-color: rgba(155, 44, 44, 0.28); color: var(--danger); }
+
+    /* Mobile Mode Switcher */
+    .mode-switch {
+      display: flex;
+      background: #EFE6D5;
+      border-bottom: 1px solid var(--border);
+      padding: 6px 12px;
+      gap: 6px;
+      position: sticky;
+      top: 59px;
+      z-index: 35;
+    }
+    .mode-btn {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--plum);
+      color: #FBF6EC;
+      box-shadow: 0 3px 10px rgba(56, 22, 36, 0.2);
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      min-height: calc(100vh - 60px);
+    }
+
+    .editor-pane {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      padding-bottom: 84px;
+    }
+
+    .section-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: none;
+    }
+    .section-tabs::-webkit-scrollbar { display: none; }
+
+    .sec-tab {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .sec-tab.active {
+      background: var(--maroon);
+      color: #FFFDF8;
+      border-color: var(--maroon);
+    }
+
+    .form-scroll {
+      padding: 16px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(42, 22, 14, 0.05);
+    }
+    .panel-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--plum);
+      margin-bottom: 4px;
+    }
+    .panel-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #4A3830;
+      margin-bottom: 5px;
+      letter-spacing: 0.02em;
+    }
+    .field input[type="text"],
+    .field input[type="url"],
+    .field input[type="tel"],
+    .field input[type="datetime-local"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(138, 109, 68, 0.34);
+      background: #FCF9F2;
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--plum);
+      box-shadow: 0 0 0 3px rgba(56, 22, 36, 0.09);
+      background: #FFFFFF;
+    }
+    .field textarea { min-height: 78px; resize: vertical; line-height: 1.45; }
+
+    /* Event Builder Cards */
+    .day-editor-card {
+      background: #FAF5EA;
+      border: 1px solid rgba(138, 109, 68, 0.3);
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+    .day-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .event-editor-row {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      margin-bottom: 8px;
+    }
+    .event-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .event-row-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--maroon);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* Image Upload Slots */
+    .img-slot {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #FAF5EA;
+      margin-bottom: 10px;
+    }
+    .img-thumb {
+      width: 58px;
+      height: 58px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid rgba(138, 109, 68, 0.3);
+      background: #EFE6D5;
+      flex-shrink: 0;
+    }
+    .img-meta { flex: 1; min-width: 0; }
+    .img-meta-title { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .img-meta-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Export Strip */
+    .export-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Preview Pane */
+    .preview-pane {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      background: radial-gradient(circle at 30% 20%, #1F4E42 0%, #12332A 60%, #0A1E19 100%);
+      padding: 12px 12px 24px;
+    }
+
+    .preview-toolbar {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px 2px 10px;
+      scrollbar-width: none;
+    }
+    .preview-toolbar::-webkit-scrollbar { display: none; }
+
+    .jump-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 22, 36, 0.25);
+      background: rgba(255, 251, 243, 0.85);
+      color: var(--plum);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      backdrop-filter: blur(6px);
+    }
+    .jump-chip:hover { background: #FFFDF8; }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 400px;
+      height: calc(100vh - 180px);
+      min-height: 600px;
+      background: #1C1114;
+      border-radius: 34px;
+      padding: 10px;
+      box-shadow: 0 24px 60px rgba(38, 18, 14, 0.35), 0 0 0 1px rgba(255,255,255,0.2);
+      display: flex;
+      flex-direction: column;
+    }
+    .phone-screen {
+      flex: 1;
+      width: 100%;
+      border: none;
+      border-radius: 25px;
+      background: #F7F1E5;
+      overflow: hidden;
+    }
+
+    /* Sticky bottom bar on mobile */
+    .sticky-footer {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 45;
+      background: rgba(255, 253, 248, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #221419;
+      color: #FBF6EC;
+      border: 1px solid rgba(197, 161, 98, 0.55);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+      z-index: 99;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    body.show-preview .editor-pane { display: none; }
+    body.show-preview .preview-pane { display: flex; }
+
+    /* Desktop Split Screen */
+    @media (min-width: 960px) {
+      .mode-switch { display: none; }
+      .workspace {
+        grid-template-columns: minmax(440px, 540px) 1fr;
+      }
+      .editor-pane {
+        display: flex !important;
+        border-right: 1px solid var(--border);
+        height: calc(100vh - 61px);
+        overflow-y: auto;
+        padding-bottom: 84px;
+      }
+      .preview-pane {
+        display: flex !important;
+        position: sticky;
+        top: 61px;
+        height: calc(100vh - 61px);
+        justify-content: center;
+      }
+      .phone-frame {
+        height: calc(100vh - 140px);
+        max-height: 760px;
+      }
+      .sticky-footer {
+        right: auto;
+        width: minmax(440px, 540px);
+        max-width: 540px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .top-actions .btn-text-hide { display: none; }
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title">Nikah Invite Editor</div>
+      <div class="brand-sub">Emerald & Gold Islamic Studio</div>
+    </div>
+    <div class="top-actions">
+      <button id="topResetBtn" class="btn btn-outline-light" type="button" title="Reset defaults">
+        <span>Reset</span>
+      </button>
+      <button id="topDownloadDataBtn" class="btn btn-gold" type="button">
+        <span>Export</span><span class="btn-text-hide">Data</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="mode-switch" aria-label="Editor or Preview mode">
+    <button id="modeEditBtn" class="mode-btn active" type="button">Edit Details</button>
+    <button id="modePreviewBtn" class="mode-btn" type="button">Live Preview</button>
+  </nav>
+
+  <div class="workspace">
+    <!-- Left / Mobile Edit Pane -->
+    <section class="editor-pane">
+      <div class="section-tabs" role="tablist">
+        <button class="sec-tab active" data-tab="couple" type="button">Couple &amp; Hero</button>
+        <button class="sec-tab" data-tab="note" type="button">Note</button>
+        <button class="sec-tab" data-tab="events" type="button">Events</button>
+        <button class="sec-tab" data-tab="venue" type="button">Venue</button>
+        <button class="sec-tab" data-tab="countdown" type="button">Countdown</button>
+        <button class="sec-tab" data-tab="rsvp" type="button">RSVP &amp; Footer</button>
+        <button class="sec-tab" data-tab="photos" type="button">Photos</button>
+        <button class="sec-tab" data-tab="export" type="button">Export</button>
+      </div>
+
+      <div class="form-scroll">
+
+        <!-- Tab 1: Couple & Hero -->
+        <div class="tab-panel active" id="panel-couple">
+          <div class="panel-card">
+            <h2 class="panel-title">Bride &amp; Groom Details</h2>
+            <p class="panel-desc">Changes update the palace door badge, hero card, and preview immediately.</p>
+            <div class="field">
+              <label for="fBismillah">Bismillah (Arabic Calligraphy)</label>
+              <input id="fBismillah" type="text" data-path="couple.bismillah" dir="rtl" />
+            </div>
+            <div class="field">
+              <label for="fBismillahTrans">Bismillah Translation</label>
+              <input id="fBismillahTrans" type="text" data-path="couple.bismillahTranslation" />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="fBride">Bride Name</label>
+                <input id="fBride" type="text" data-path="couple.bride" />
+              </div>
+              <div class="field">
+                <label for="fGroom">Groom Name</label>
+                <input id="fGroom" type="text" data-path="couple.groom" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="fOrder">Names Order</label>
+                <select id="fOrder" data-path="couple.namesOrder">
+                  <option value="bride-first">Bride &amp; Groom</option>
+                  <option value="groom-first">Groom &amp; Bride</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fSep">Separator</label>
+                <input id="fSep" type="text" data-path="couple.separator" maxlength="6" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="fMonogram">Monogram (e.g. IV)</label>
+                <input id="fMonogram" type="text" data-path="couple.monogram" maxlength="6" />
+              </div>
+              <div class="field">
+                <label for="fDoorBadge">Door Top Badge</label>
+                <input id="fDoorBadge" type="text" data-path="meta.doorBadge" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="fOpenBtn">Open Door Button</label>
+                <input id="fOpenBtn" type="text" data-path="meta.openBtnText" />
+              </div>
+              <div class="field">
+                <label for="fPageTitle">Browser Tab Title</label>
+                <input id="fPageTitle" type="text" data-path="meta.pageTitle" />
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card" style="margin-top:14px;">
+            <h2 class="panel-title">Hero Card Text</h2>
+            <p class="panel-desc">Main wedding date &amp; venue card behind the carved double doors.</p>
+            <div class="field">
+              <label for="fHeroEyebrow">Top Line (Eyebrow)</label>
+              <input id="fHeroEyebrow" type="text" data-path="hero.eyebrow" />
+            </div>
+            <div class="field">
+              <label for="fHeroSub">Subtitle (line breaks allowed)</label>
+              <textarea id="fHeroSub" data-path="hero.subtitle"></textarea>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="fHeroDate">Wedding Date Text</label>
+                <input id="fHeroDate" type="text" data-path="hero.dateText" />
+              </div>
+              <div class="field">
+                <label for="fHeroCity">City / Location</label>
+                <input id="fHeroCity" type="text" data-path="hero.cityText" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="fExploreBtn">Explore Button Text</label>
+              <input id="fExploreBtn" type="text" data-path="hero.exploreBtnText" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Note From Us -->
+        <div class="tab-panel" id="panel-note">
+          <div class="panel-card">
+            <h2 class="panel-title">A Note From Us</h2>
+            <p class="panel-desc">Personal welcome message shown right below the hero tapestry.</p>
+            <div class="field">
+              <label for="fNoteEyebrow">Eyebrow Label</label>
+              <input id="fNoteEyebrow" type="text" data-path="note.eyebrow" />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="fNoteH1">Heading Line 1</label>
+                <input id="fNoteH1" type="text" data-path="note.headingLine1" />
+              </div>
+              <div class="field">
+                <label for="fNoteH2">Heading Line 2 (Italic)</label>
+                <input id="fNoteH2" type="text" data-path="note.headingLine2" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="fNoteBody">Message Body</label>
+              <textarea id="fNoteBody" style="min-height:110px;" data-path="note.body"></textarea>
+            </div>
+            <div class="field">
+              <label for="fNoteSig">Script Signature</label>
+              <input id="fNoteSig" type="text" data-path="note.signature" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Events -->
+        <div class="tab-panel" id="panel-events">
+          <div class="panel-card">
+            <h2 class="panel-title">Celebrations Schedule</h2>
+            <p class="panel-desc">Edit existing functions, change icons, or add extra days/ceremonies.</p>
+            <div class="grid-2">
+              <div class="field">
+                <label for="fEvEyebrow">Date Range Eyebrow</label>
+                <input id="fEvEyebrow" type="text" data-path="eventsSection.eyebrow" />
+              </div>
+              <div class="field">
+                <label for="fEvHeading">Section Heading</label>
+                <input id="fEvHeading" type="text" data-path="eventsSection.heading" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="fEvTz">Timezone Note</label>
+                <input id="fEvTz" type="text" data-path="eventsSection.timezoneNote" />
+              </div>
+              <div class="field">
+                <label for="fCalBtn">Calendar Button Text</label>
+                <input id="fCalBtn" type="text" data-path="eventsSection.calendarBtnText" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="fCalFile">Calendar File Name (.ics)</label>
+              <input id="fCalFile" type="text" data-path="eventsSection.calendarFileName" />
+            </div>
+          </div>
+
+          <div id="daysEditorList" style="margin-top:14px;"></div>
+
+          <button id="addDayBtn" class="btn btn-plum" type="button" style="width:100%; padding:12px;">
+            + Add New Day Card
+          </button>
+        </div>
+
+        <!-- Tab 4: Venue -->
+        <div class="tab-panel" id="panel-venue">
+          <div class="panel-card">
+            <h2 class="panel-title">Wedding Venue</h2>
+            <p class="panel-desc">Location details and Google Maps directions button.</p>
+            <div class="field">
+              <label for="fVenueEyebrow">Eyebrow Label</label>
+              <input id="fVenueEyebrow" type="text" data-path="venue.eyebrow" />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="fVenueName">Venue Name</label>
+                <input id="fVenueName" type="text" data-path="venue.name" />
+              </div>
+              <div class="field">
+                <label for="fVenueCity">City / State</label>
+                <input id="fVenueCity" type="text" data-path="venue.city" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="fVenueDesc">Description</label>
+              <textarea id="fVenueDesc" data-path="venue.description"></textarea>
+            </div>
+            <div class="field">
+              <label for="fVenueMapUrl">Google Maps URL</label>
+              <input id="fVenueMapUrl" type="url" data-path="venue.mapUrl" placeholder="https://maps.google.com/..." />
+            </div>
+            <div class="field">
+              <label for="fVenueMapBtn">Map Button Text</label>
+              <input id="fVenueMapBtn" type="text" data-path="venue.mapBtnText" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 5: Countdown -->
+        <div class="tab-panel" id="panel-countdown">
+          <div class="panel-card">
+            <h2 class="panel-title">Live Countdown Timer</h2>
+            <p class="panel-desc">Pick the exact wedding ceremony date &amp; time for the live ticking timer.</p>
+            <div class="field">
+              <label for="fCdEyebrow">Date Label Above Heading</label>
+              <input id="fCdEyebrow" type="text" data-path="countdown.eyebrow" />
+            </div>
+            <div class="field">
+              <label for="fCdHeading">Heading</label>
+              <input id="fCdHeading" type="text" data-path="countdown.heading" />
+            </div>
+            <div class="field">
+              <label for="fCdTarget">Target Date &amp; Time</label>
+              <input id="fCdTarget" type="datetime-local" data-path="countdown.targetDateTime" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 6: RSVP & Footer -->
+        <div class="tab-panel" id="panel-rsvp">
+          <div class="panel-card">
+            <h2 class="panel-title">RSVP Form &amp; WhatsApp</h2>
+            <p class="panel-desc">Add a WhatsApp number (with country code, e.g. 919876543210) to enable a direct WhatsApp RSVP button.</p>
+            <div class="grid-2">
+              <div class="field">
+                <label for="fRsvpEyebrow">Deadline Eyebrow</label>
+                <input id="fRsvpEyebrow" type="text" data-path="rsvp.eyebrow" />
+              </div>
+              <div class="field">
+                <label for="fRsvpHeading">Heading</label>
+                <input id="fRsvpHeading" type="text" data-path="rsvp.heading" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="fRsvpSub">Subtitle</label>
+              <input id="fRsvpSub" type="text" data-path="rsvp.subtitle" />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="fRsvpNameLbl">Name Field Label</label>
+                <input id="fRsvpNameLbl" type="text" data-path="rsvp.nameLabel" />
+              </div>
+              <div class="field">
+                <label for="fRsvpNamePh">Name Placeholder</label>
+                <input id="fRsvpNamePh" type="text" data-path="rsvp.namePlaceholder" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="fRsvpQ">Question Label</label>
+              <input id="fRsvpQ" type="text" data-path="rsvp.questionLabel" />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="fRsvpAccept">Accept Option Text</label>
+                <input id="fRsvpAccept" type="text" data-path="rsvp.acceptLabel" />
+              </div>
+              <div class="field">
+                <label for="fRsvpDecline">Decline Option Text</label>
+                <input id="fRsvpDecline" type="text" data-path="rsvp.declineLabel" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="fCopyBtn">Copy Button Text</label>
+                <input id="fCopyBtn" type="text" data-path="rsvp.copyBtnText" />
+              </div>
+              <div class="field">
+                <label for="fWaNum">WhatsApp Number (Optional)</label>
+                <input id="fWaNum" type="tel" data-path="rsvp.whatsappNumber" placeholder="919876543210" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="fWaBtn">WhatsApp Button Text</label>
+              <input id="fWaBtn" type="text" data-path="rsvp.whatsappBtnText" />
+            </div>
+            <div class="field">
+              <label for="fRsvpCap">Helper Caption</label>
+              <input id="fRsvpCap" type="text" data-path="rsvp.caption" />
+            </div>
+          </div>
+
+          <div class="panel-card" style="margin-top:14px;">
+            <h2 class="panel-title">Footer</h2>
+            <div class="grid-2">
+              <div class="field">
+                <label for="fFootLove">Small Label</label>
+                <input id="fFootLove" type="text" data-path="rsvp.footerLoveLabel" />
+              </div>
+              <div class="field">
+                <label for="fFootNames">Script Names</label>
+                <input id="fFootNames" type="text" data-path="rsvp.footerNames" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="fReplayTxt">Replay Button Text</label>
+              <input id="fReplayTxt" type="text" data-path="rsvp.replayBtnText" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 7: Custom Photos -->
+        <div class="tab-panel" id="panel-photos">
+          <div class="panel-card">
+            <h2 class="panel-title">Replace Photos (Optional)</h2>
+            <p class="panel-desc">Upload your own couple photo, venue picture, or background. Images auto-compress so the site stays fast on mobile.</p>
+            <div id="photoSlots"></div>
+          </div>
+        </div>
+
+        <!-- Tab 8: Export & Import -->
+        <div class="tab-panel" id="panel-export">
+          <div class="panel-card">
+            <h2 class="panel-title">Save &amp; Export Your Website</h2>
+            <p class="panel-desc">Replace <code>nikah-data.js</code> in the project folder with the downloaded file to publish your edits anywhere (Vercel, Netlify, GitHub Pages).</p>
+            <div class="export-grid">
+              <button id="expDataJsBtn" class="btn btn-plum" type="button">Download nikah-data.js</button>
+              <button id="expJsonBtn" class="btn btn-soft" type="button">Download JSON Backup</button>
+            </div>
+            <div class="field" style="margin-top:14px;">
+              <label for="importJsonInput">Import Previous JSON Backup</label>
+              <input id="importJsonInput" type="file" accept=".json,application/json" style="font-size:12px;" />
+            </div>
+            <button id="expResetBtn" class="btn btn-danger" type="button" style="width:100%; margin-top:12px;">
+              Reset Everything to Default (Zoya &amp; Rehan)
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Right / Mobile Preview Pane -->
+    <section class="preview-pane">
+      <div class="preview-toolbar" aria-label="Jump to section in preview">
+        <button class="jump-chip" data-jump="CLOSE_DOORS" type="button">🚪 Doors</button>
+        <button class="jump-chip" data-jump="hero" type="button">Hero</button>
+        <button class="jump-chip" data-jump="note" type="button">Note</button>
+        <button class="jump-chip" data-jump="events" type="button">Events</button>
+        <button class="jump-chip" data-jump="venue" type="button">Venue</button>
+        <button class="jump-chip" data-jump="countdown" type="button">Timer</button>
+        <button class="jump-chip" data-jump="rsvp" type="button">RSVP</button>
+      </div>
+
+      <div class="phone-frame">
+        <iframe id="previewFrame" class="phone-screen" title="Live Wedding Invitation Preview" src="index.html?preview=1"></iframe>
+      </div>
+    </section>
+  </div>
+
+  <footer class="sticky-footer">
+    <button id="saveLocalBtn" class="btn btn-soft" type="button" style="flex:1;">Save Preview</button>
+    <button id="footerExportBtn" class="btn btn-plum" type="button" style="flex:1.4;">Download nikah-data.js</button>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="nikah-data.js"></script>
+  <script>
+    (function () {
+      const STORAGE_KEY = 'mehfill_nikah_data_v1';
+      const defaultData = JSON.parse(JSON.stringify(window.WEDDING_DATA || {}));
+      let data = loadSaved();
+
+      const previewFrame = document.getElementById('previewFrame');
+      const toast = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+      }
+
+      function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+      function loadSaved() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return clone(defaultData);
+      }
+
+      function persistLocal(silent) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          if (!silent) showToast('Saved to preview!');
+        } catch (e) {
+          if (!silent) showToast('Preview updated (storage full for large images).');
+        }
+      }
+
+      function sendToPreview() {
+        try {
+          if (previewFrame && previewFrame.contentWindow) {
+            previewFrame.contentWindow.postMessage({ type: 'UPDATE_WEDDING_DATA', payload: data }, '*');
+          }
+        } catch (e) {}
+      }
+
+      function getByPath(obj, path) {
+        return path.split('.').reduce((acc, k) => (acc && acc[k] !== undefined ? acc[k] : ''), obj);
+      }
+
+      function setByPath(obj, path, val) {
+        const keys = path.split('.');
+        let cur = obj;
+        for (let i = 0; i < keys.length - 1; i++) {
+          if (!cur[keys[i]] || typeof cur[keys[i]] !== 'object') cur[keys[i]] = {};
+          cur = cur[keys[i]];
+        }
+        cur[keys[keys.length - 1]] = val;
+      }
+
+      function syncInputsFromData() {
+        document.querySelectorAll('[data-path]').forEach((el) => {
+          el.value = getByPath(data, el.dataset.path) || '';
+        });
+        renderDaysEditor();
+        renderPhotoSlots();
+      }
+
+      function bindInputs() {
+        document.querySelectorAll('[data-path]').forEach((el) => {
+          el.addEventListener('input', () => {
+            setByPath(data, el.dataset.path, el.value);
+            persistLocal(true);
+            sendToPreview();
+          });
+          el.addEventListener('change', () => {
+            setByPath(data, el.dataset.path, el.value);
+            persistLocal(true);
+            sendToPreview();
+          });
+        });
+      }
+
+      // Render Dynamic Days & Events Editor
+      function renderDaysEditor() {
+        const wrap = document.getElementById('daysEditorList');
+        wrap.innerHTML = '';
+        const days = (data.eventsSection && data.eventsSection.days) || [];
+        days.forEach((day, di) => {
+          const card = document.createElement('div');
+          card.className = 'day-editor-card';
+          card.innerHTML = `
+            <div class="day-header">
+              <div class="field" style="flex:1; margin-bottom:0;">
+                <input type="text" value="${escapeAttr(day.title || '')}" placeholder="e.g. Friday, 19 November" data-day-title="${di}" />
+              </div>
+              <button class="btn btn-danger" type="button" data-del-day="${di}" style="padding:8px 10px;">Delete</button>
+            </div>
+            <div class="day-events-list">
+              ${(day.events || []).map((ev, ei) => `
+                <div class="event-editor-row">
+                  <div class="event-row-head">
+                    <span class="event-row-title">Event ${ei + 1}</span>
+                    <button class="btn btn-danger" type="button" data-del-ev="${di}:${ei}" style="padding:4px 9px; font-size:11px;">Remove</button>
+                  </div>
+                  <div class="grid-2">
+                    <div class="field">
+                      <label>Name</label>
+                      <input type="text" value="${escapeAttr(ev.name || '')}" data-ev="${di}:${ei}:name" />
+                    </div>
+                    <div class="field">
+                      <label>Time Text</label>
+                      <input type="text" value="${escapeAttr(ev.time || '')}" data-ev="${di}:${ei}:time" placeholder="3:00 PM" />
+                    </div>
+                  </div>
+                  <div class="grid-2">
+                    <div class="field">
+                      <label>Location / Courtyard</label>
+                      <input type="text" value="${escapeAttr(ev.place || '')}" data-ev="${di}:${ei}:place" />
+                    </div>
+                    <div class="field">
+                      <label>Icon Style</label>
+                      <select data-ev="${di}:${ei}:icon">
+                        <option value="mehendi" ${ev.icon === 'mehendi' ? 'selected' : ''}>Mehendi Cones</option>
+                        <option value="nikah" ${(!ev.icon || ev.icon === 'nikah') ? 'selected' : ''}>Nikahnama Scroll</option>
+                        <option value="walima" ${ev.icon === 'walima' ? 'selected' : ''}>Walima Lantern Tray</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="grid-2">
+                    <div class="field">
+                      <label>Calendar Start</label>
+                      <input type="datetime-local" value="${escapeAttr(ev.calStart || '')}" data-ev="${di}:${ei}:calStart" />
+                    </div>
+                    <div class="field">
+                      <label>Calendar End</label>
+                      <input type="datetime-local" value="${escapeAttr(ev.calEnd || '')}" data-ev="${di}:${ei}:calEnd" />
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <button class="btn btn-soft" type="button" data-add-ev="${di}" style="width:100%; font-size:12px;">+ Add Event to this Day</button>
+          `;
+          wrap.appendChild(card);
+        });
+
+        // Wire day title inputs
+        wrap.querySelectorAll('[data-day-title]').forEach((inp) => {
+          inp.addEventListener('input', () => {
+            const di = Number(inp.dataset.dayTitle);
+            data.eventsSection.days[di].title = inp.value;
+            persistLocal(true); sendToPreview();
+          });
+        });
+        // Wire event inputs
+        wrap.querySelectorAll('[data-ev]').forEach((inp) => {
+          const handler = () => {
+            const [di, ei, key] = inp.dataset.ev.split(':');
+            data.eventsSection.days[Number(di)].events[Number(ei)][key] = inp.value;
+            persistLocal(true); sendToPreview();
+          };
+          inp.addEventListener('input', handler);
+          inp.addEventListener('change', handler);
+        });
+        // Wire add/delete buttons
+        wrap.querySelectorAll('[data-del-day]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const di = Number(btn.dataset.delDay);
+            if (data.eventsSection.days.length <= 1) { showToast('Keep at least 1 day card.'); return; }
+            data.eventsSection.days.splice(di, 1);
+            renderDaysEditor(); persistLocal(true); sendToPreview();
+          });
+        });
+        wrap.querySelectorAll('[data-add-ev]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const di = Number(btn.dataset.addEv);
+            data.eventsSection.days[di].events.push({
+              name: 'Walima Reception',
+              time: '8:00 PM',
+              place: 'Grand Emerald Hall',
+              icon: 'walima',
+              calStart: '2027-11-20T20:00',
+              calEnd: '2027-11-20T23:30'
+            });
+            renderDaysEditor(); persistLocal(true); sendToPreview();
+          });
+        });
+        wrap.querySelectorAll('[data-del-ev]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const [di, ei] = btn.dataset.delEv.split(':').map(Number);
+            if (data.eventsSection.days[di].events.length <= 1) { showToast('Keep at least 1 event in a day.'); return; }
+            data.eventsSection.days[di].events.splice(ei, 1);
+            renderDaysEditor(); persistLocal(true); sendToPreview();
+          });
+        });
+      }
+
+      document.getElementById('addDayBtn').addEventListener('click', () => {
+        if (!data.eventsSection.days) data.eventsSection.days = [];
+        data.eventsSection.days.push({
+          title: 'Sunday, 21 November',
+          events: [{ name: 'Reception', time: '7:30 PM', place: 'Grand Ballroom', icon: 'mandap', calStart: '2027-11-21T19:30', calEnd: '2027-11-21T23:00' }]
+        });
+        renderDaysEditor(); persistLocal(true); sendToPreview();
+        showToast('New day card added!');
+      });
+
+      // Photo Upload Slots (auto-compressed JPEG data URL)
+      const PHOTO_META = [
+        { key: 'coupleBanner', label: 'Couple Banner Photo', sub: 'Wide photo between Note & Events' },
+        { key: 'venuePhoto', label: 'Venue Photo', sub: 'Palace / hall photo above Venue name' },
+        { key: 'heroBg', label: 'Hero Background', sub: 'Ivory & gold paper behind the arch card' },
+        { key: 'doorLeft', label: 'Door Left Half', sub: 'Left side of 3D opening doors' },
+        { key: 'doorRight', label: 'Door Right Half', sub: 'Right side of 3D opening doors' }
+      ];
+
+      function compressImage(file, maxW, quality, cb) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            cb(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function renderPhotoSlots() {
+        const wrap = document.getElementById('photoSlots');
+        wrap.innerHTML = '';
+        PHOTO_META.forEach((slot) => {
+          const curSrc = (data.images && data.images[slot.key]) || '';
+          const row = document.createElement('div');
+          row.className = 'img-slot';
+          row.innerHTML = `
+            <img class="img-thumb" src="${escapeAttr(curSrc)}" alt="${escapeAttr(slot.label)}" />
+            <div class="img-meta">
+              <div class="img-meta-title">${escapeAttr(slot.label)}</div>
+              <div class="img-meta-sub">${escapeAttr(slot.sub)}</div>
+              <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+                <label class="btn btn-soft" style="padding:5px 10px; font-size:11px; cursor:pointer;">
+                  Upload<input type="file" accept="image/*" data-photo-key="${slot.key}" style="display:none;" />
+                </label>
+                <button class="btn btn-danger" type="button" data-reset-photo="${slot.key}" style="padding:5px 10px; font-size:11px;">Default</button>
+              </div>
+            </div>
+          `;
+          wrap.appendChild(row);
+        });
+
+        wrap.querySelectorAll('[data-photo-key]').forEach((inp) => {
+          inp.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            compressImage(file, 960, 0.82, (dataUrl) => {
+              data.images[inp.dataset.photoKey] = dataUrl;
+              renderPhotoSlots();
+              persistLocal(true);
+              sendToPreview();
+              showToast('Photo updated in preview!');
+            });
+          });
+        });
+
+        wrap.querySelectorAll('[data-reset-photo]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const k = btn.dataset.resetPhoto;
+            data.images[k] = defaultData.images[k];
+            renderPhotoSlots();
+            persistLocal(true);
+            sendToPreview();
+            showToast('Restored default photo.');
+          });
+        });
+      }
+
+      function escapeAttr(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      // Tabs
+      document.querySelectorAll('.sec-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.sec-tab').forEach((t) => t.classList.remove('active'));
+          document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+          tab.classList.add('active');
+          document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+        });
+      });
+
+      // Mobile Edit / Preview Switch
+      const modeEditBtn = document.getElementById('modeEditBtn');
+      const modePreviewBtn = document.getElementById('modePreviewBtn');
+      modeEditBtn.addEventListener('click', () => {
+        document.body.classList.remove('show-preview');
+        modeEditBtn.classList.add('active');
+        modePreviewBtn.classList.remove('active');
+      });
+      modePreviewBtn.addEventListener('click', () => {
+        document.body.classList.add('show-preview');
+        modePreviewBtn.classList.add('active');
+        modeEditBtn.classList.remove('active');
+        sendToPreview();
+      });
+
+      // Preview Jump Chips
+      document.querySelectorAll('[data-jump]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const target = chip.dataset.jump;
+          if (!previewFrame || !previewFrame.contentWindow) return;
+          if (target === 'CLOSE_DOORS') {
+            previewFrame.contentWindow.postMessage({ type: 'CLOSE_DOORS' }, '*');
+          } else {
+            previewFrame.contentWindow.postMessage({ type: 'JUMP_TO', section: target }, '*');
+          }
+        });
+      });
+
+      // Download Helpers
+      function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportWeddingDataJs() {
+        const js = `/**\n * Updated via Wedding Invite Editor\n */\nwindow.WEDDING_DATA = ${JSON.stringify(data, null, 2)};\n`;
+        downloadFile(js, 'nikah-data.js', 'application/javascript;charset=utf-8');
+        showToast('Downloaded nikah-data.js!');
+      }
+
+      function exportJson() {
+        downloadFile(JSON.stringify(data, null, 2), 'nikah-backup.json', 'application/json;charset=utf-8');
+        showToast('Downloaded JSON backup!');
+      }
+
+      function resetAll() {
+        data = clone(defaultData);
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        syncInputsFromData();
+        sendToPreview();
+        showToast('Reset to default Zoya & Rehan template.');
+      }
+
+      document.getElementById('saveLocalBtn').addEventListener('click', () => { persistLocal(false); sendToPreview(); });
+      document.getElementById('topDownloadDataBtn').addEventListener('click', exportWeddingDataJs);
+      document.getElementById('footerExportBtn').addEventListener('click', exportWeddingDataJs);
+      document.getElementById('expDataJsBtn').addEventListener('click', exportWeddingDataJs);
+      document.getElementById('expJsonBtn').addEventListener('click', exportJson);
+      document.getElementById('topResetBtn').addEventListener('click', resetAll);
+      document.getElementById('expResetBtn').addEventListener('click', resetAll);
+
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!parsed || typeof parsed !== 'object' || !parsed.couple) throw new Error('Invalid');
+            data = parsed;
+            syncInputsFromData();
+            persistLocal(true);
+            sendToPreview();
+            showToast('Backup imported successfully!');
+          } catch (err) {
+            showToast('Invalid JSON backup file.');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Push live data once iframe finishes loading
+      previewFrame.addEventListener('load', () => {
+        setTimeout(sendToPreview, 120);
+      });
+
+      bindInputs();
+      syncInputsFromData();
+    })();
+  </script>
+</body>
+</html>

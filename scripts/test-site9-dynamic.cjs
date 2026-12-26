@@ -94,9 +94,10 @@ async function run() {
     assert.ok(res.html.includes("is-no-photo"));
   });
 
-  await test("Ceremonies: 0 ceremonies hides events section and omits demo ceremonies", async () => {
+  await test("Ceremonies: 0 ceremonies still auto-includes the wedding event and omits demo ceremonies", async () => {
     const res = await renderPersonalizedInvitation("royal-floral-garden", baseSite9Content({ events: [] }), "meera-vikramaditya");
-    assert.ok(/data-section="events"[^>]*style="display:none"/i.test(res.html));
+    assert.ok(!/data-section="events"[^>]*style="display:none"/i.test(res.html));
+    assert.ok(res.html.includes("Wedding Ceremony"));
     assert.ok(!res.html.includes("Shubh Haldi"));
     assert.ok(!res.html.includes("Mehendi Ki Raat"));
     assert.ok(!res.html.includes("Sangeet & Musical Gala"));

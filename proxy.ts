@@ -16,7 +16,7 @@ export async function proxy(request: NextRequest) {
   }
   // Direct /site-1..9 visits always render inside the iPhone mockup viewer
   // (/demo/site-N), while /site-N/index.html passes through for the iframe.
-  const siteMatch = request.nextUrl.pathname.match(/^\/(site-(?:10|[1-9]))\/?$/);
+  const siteMatch = request.nextUrl.pathname.match(/^\/(site-(?:1[0-4]|[1-9]))\/?$/);
   if (siteMatch) {
     const url = request.nextUrl.clone();
     url.pathname = `/demo/${siteMatch[1]}`;

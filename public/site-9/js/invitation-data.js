@@ -38,8 +38,8 @@
       subtitle: "Invite You To Celebrate Their Wedding",
       tagline: "Step into our royal celebration of love",
       badgeText: "Shubh Vivah",
-      mandapImage: "assets/images/jaipur-mandap.jpg",
-      mandapLandscape: "assets/images/jaipur-mandap-landscape.jpg",
+      mandapImage: "/site-9/assets/images/jaipur-mandap.jpg",
+      mandapLandscape: "/site-9/assets/images/jaipur-mandap-landscape.jpg",
       floralArch: "assets/images/floral-arch.jpg",
       lanternImage: "assets/images/golden-lantern.jpg",
       bgImage: ""

@@ -502,6 +502,7 @@ body.mf-locked {
 }
 
 .mandap-hero-frame {
+  background: url('/site-9/assets/images/jaipur-mandap.jpg') center/cover no-repeat;
   position: relative;
   width: 100%;
   max-width: 100%;

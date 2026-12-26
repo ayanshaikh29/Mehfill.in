@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { formatINR } from "@/lib/plans";
+import { CATALOG } from "@/lib/catalog";
 import { WhatsAppIcon } from "@/components/BrandIcons";
 
 interface OrderRow {
@@ -70,8 +71,9 @@ export default function AdminDashboard() {
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [mobileMenu, setMobileMenu] = useState(false);
-  const [activeTab, setActiveTab] = useState<"overview" | "orders" | "upi" | "users" | "visits">("overview");
-  const [stats, setStats] = useState({ totalVisits: 0, weekVisits: 0, monthVisits: 0, totalOrders: 0, paidOrders: 0, revenue: 0, pendingCount: 0, totalUsers: 0 });
+  const [activeTab, setActiveTab] = useState<"overview" | "orders" | "upi" | "users" | "templates" | "visits">("overview");
+  const [stats, setStats] = useState({ totalVisits: 0, todayVisits: 0, weekVisits: 0, monthVisits: 0, totalOrders: 0, paidOrders: 0, revenue: 0, pendingCount: 0, totalUsers: 0 });
+  const [notifyEnabled, setNotifyEnabled] = useState(false);
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [upi, setUpi] = useState<UpiRow[]>([]);
   const [users, setUsers] = useState<any[]>([]);
@@ -136,6 +138,7 @@ export default function AdminDashboard() {
 
       setStats({
         totalVisits: j.totalVisits ?? 0,
+        todayVisits: j.todayVisits ?? 0,
         weekVisits: j.weekVisits ?? 0,
         monthVisits: j.monthVisits ?? 0,
         totalOrders: orderRows.length + upiRows.length,
@@ -176,17 +179,52 @@ export default function AdminDashboard() {
           .slice(0, 5)
       );
 
-      // Customer rollup
-      const userMap = new Map<string, { email: string; orders: number; spent: number; last: string }>();
+      // Customer rollup — include EVERY registered Auth account + order buyers + their invitations
+      const invRows: { id: string; user_id: string; slug: string; template_slug: string; status: string; created_at: string }[] = j.invitations || [];
+      const userMap = new Map<string, { id?: string; email: string; orders: number; spent: number; last: string; invitations: typeof invRows }>();
+      const authUsers: { id?: string; email: string; created_at: string; last_sign_in_at?: string }[] = j.authUsers || [];
+      authUsers.forEach((au) => {
+        const em = (au.email || "").toLowerCase();
+        if (!em) return;
+        userMap.set(em, {
+          id: au.id,
+          email: em,
+          orders: 0,
+          spent: 0,
+          last: au.last_sign_in_at || au.created_at,
+          invitations: au.id ? invRows.filter((inv) => inv.user_id === au.id) : [],
+        });
+      });
       orderRows.forEach(o => {
         const em = (o.user_email || "guest").toLowerCase();
-        const cur = userMap.get(em) || { email: em, orders: 0, spent: 0, last: o.created_at };
+        const cur = userMap.get(em) || { email: em, orders: 0, spent: 0, last: o.created_at, invitations: [] };
         cur.orders++;
         if (o.status === "paid") cur.spent += o.amount;
         if (new Date(o.created_at) > new Date(cur.last)) cur.last = o.created_at;
         userMap.set(em, cur);
       });
-      setUsers([...userMap.values()].sort((a, b) => b.spent - a.spent));
+      const allCustomers = [...userMap.values()].sort((a, b) => {
+        if (b.spent !== a.spent) return b.spent - a.spent;
+        return new Date(b.last).getTime() - new Date(a.last).getTime();
+      });
+      setUsers(allCustomers);
+      setStats((prev) => ({ ...prev, totalUsers: allCustomers.length }));
+
+      // Live Chrome/Browser notification when counts increase
+      if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
+        const win = window as unknown as { __mfPrevAdmin?: { users: number; paid: number; upi: number } };
+        const prev = win.__mfPrevAdmin;
+        const curPaid = paidRazorpay.length + paidUpi.length;
+        if (prev) {
+          if (allCustomers.length > prev.users) {
+            new Notification("Mehfill.in — New Customer Registered", { body: `Total customers: ${allCustomers.length}` });
+          }
+          if (curPaid > prev.paid || upiRows.length > prev.upi) {
+            new Notification("Mehfill.in — New Payment Activity", { body: `Paid orders: ${curPaid} · UPI pending: ${pendingUpi}` });
+          }
+        }
+        win.__mfPrevAdmin = { users: allCustomers.length, paid: curPaid, upi: upiRows.length };
+      }
     } catch (e) {
       console.error(e);
     } finally {
@@ -250,6 +288,7 @@ export default function AdminDashboard() {
     { id: "upi" as const, label: "UPI Verification", count: stats.pendingCount > 0 ? stats.pendingCount : upi.length, alert: stats.pendingCount > 0 },
     { id: "orders" as const, label: "Razorpay Orders", count: orders.length },
     { id: "users" as const, label: "Customers", count: users.length },
+    { id: "templates" as const, label: "Templates", count: CATALOG.length },
     { id: "visits" as const, label: "Live Traffic", count: undefined },
   ];
 
@@ -257,7 +296,7 @@ export default function AdminDashboard() {
     { icon: IndianRupee, label: "Total Revenue", value: formatINR(stats.revenue), sub: "Verified Gross Income" },
     { icon: ShoppingBag, label: "Completed Orders", value: `${stats.paidOrders} / ${stats.totalOrders}`, sub: `${stats.pendingCount} pending verification` },
     { icon: Users, label: "Active Customers", value: String(stats.totalUsers), sub: "Registered accounts" },
-    { icon: Eye, label: "Total Site Visits", value: String(stats.totalVisits), sub: `${stats.weekVisits} this week` },
+    { icon: Eye, label: "Total Site Visits", value: String(stats.totalVisits), sub: `Today: ${stats.todayVisits} · ${stats.weekVisits} this week` },
   ];
 
   const filteredUpi = upi.filter(u => {
@@ -682,16 +721,35 @@ export default function AdminDashboard() {
         {/* CUSTOMERS TAB */}
         {activeTab === "users" && (
           <div className="space-y-4">
-            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9E6D4B]">CLIENT DATABASE</span>
-            <h2 className="mt-1 font-serif text-3xl text-[#2B1F17]">Registered Customers ({users.length})</h2>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9E6D4B]">CLIENT DATABASE</span>
+                <h2 className="mt-1 font-serif text-3xl text-[#2B1F17]">Registered Customers ({users.length})</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (typeof window !== "undefined" && "Notification" in window) {
+                    Notification.requestPermission().then((p) => setNotifyEnabled(p === "granted"));
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#DECFC0] bg-white px-4 py-1.5 text-xs font-bold text-[#4A2F1B] hover:bg-[#FAF6EE] transition-colors"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-[#8B4828]" />
+                {notifyEnabled || (typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted")
+                  ? "Chrome Alerts ON"
+                  : "Enable Chrome Alerts"}
+              </button>
+            </div>
 
             <div className="rounded-[1.8rem] border border-[#DECFC0] bg-white/90 backdrop-blur-md overflow-x-auto shadow-sm">
-              <table className="w-full text-xs sm:text-sm min-w-[640px]">
+              <table className="w-full text-xs sm:text-sm min-w-[780px]">
                 <thead>
                   <tr className="text-[11px] tracking-wider uppercase text-[#7A6353] bg-[#F7EFE4]/60 border-b border-[#DECFC0]/60">
                     <th className="py-3.5 pl-6 pr-4 font-bold text-left">Email Address</th>
-                    <th className="py-3.5 pr-4 font-bold text-left">Total Orders</th>
+                    <th className="py-3.5 pr-4 font-bold text-left">Orders</th>
                     <th className="py-3.5 pr-4 font-bold text-left">Total Spent</th>
+                    <th className="py-3.5 pr-4 font-bold text-left">Templates / Edit</th>
                     <th className="py-3.5 pr-6 font-bold text-left">Last Activity</th>
                   </tr>
                 </thead>
@@ -699,8 +757,27 @@ export default function AdminDashboard() {
                   {users.map((u) => (
                     <tr key={u.email} className="border-b border-[#DECFC0]/40 hover:bg-[#FAF6EE]/50 transition-colors">
                       <td className="py-3.5 pl-6 font-semibold text-[#2B1F17]">{u.email}</td>
-                      <td className="py-3.5 pr-4 text-[#695343]">{u.orders} order{u.orders > 1 ? "s" : ""}</td>
+                      <td className="py-3.5 pr-4 text-[#695343]">{u.orders} order{u.orders === 1 ? "" : "s"}</td>
                       <td className="py-3.5 pr-4 font-bold text-[#8B4828]">{formatINR(u.spent)}</td>
+                      <td className="py-3.5 pr-4">
+                        {u.invitations && u.invitations.length > 0 ? (
+                          <div className="flex flex-wrap gap-1.5">
+                            {u.invitations.map((inv: { id: string; template_slug: string; status: string }) => (
+                              <a
+                                key={inv.id}
+                                href={`/dashboard/edit/${inv.id}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 rounded-full bg-[#FAF6EE] border border-[#DECFC0] px-2.5 py-1 text-[11px] font-bold text-[#8B4828] hover:bg-[#8B4828] hover:text-white transition-colors"
+                              >
+                                {inv.template_slug} ({inv.status}) <ExternalLink className="h-3 w-3" />
+                              </a>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="text-xs text-[#A89484]">No draft yet</span>
+                        )}
+                      </td>
                       <td className="py-3.5 pr-6 text-[#7A6353]">
                         {new Date(u.last).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                       </td>
@@ -708,6 +785,70 @@ export default function AdminDashboard() {
                   ))}
                 </tbody>
               </table>
+            </div>
+          </div>
+        )}
+
+        {/* TEMPLATES TAB — Auto-synced from lib/catalog.ts */}
+        {activeTab === "templates" && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9E6D4B]">LIVE CATALOG</span>
+                <h2 className="mt-1 font-serif text-3xl text-[#2B1F17]">Published Templates ({CATALOG.length})</h2>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C5E1BB] bg-[#EDF5E9] px-3 py-1 text-[11px] font-bold text-[#2F6824]">
+                <Layers className="h-3.5 w-3.5" /> Auto-updates from catalog.ts
+              </span>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {CATALOG.map((tpl) => (
+                <div
+                  key={tpl.slug}
+                  className="overflow-hidden rounded-[1.5rem] border border-[#DECFC0] bg-white/95 shadow-sm flex flex-col"
+                >
+                  <div className="relative aspect-[4/3] w-full bg-[#FAF6EE] overflow-hidden">
+                    <Image
+                      src={tpl.image}
+                      alt={tpl.name}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#9E6D4B]">{tpl.occasion}</span>
+                        <span className="text-xs font-bold text-[#8B4828]">{formatINR(tpl.price ?? 999)}</span>
+                      </div>
+                      <h3 className="mt-1 font-serif text-xl text-[#2B1F17]">{tpl.name}</h3>
+                      <p className="mt-0.5 font-mono text-[11px] text-[#7A6353] truncate">{tpl.slug}</p>
+                    </div>
+                    <div className="flex gap-2">
+                      <a
+                        href={`/demo/${tpl.slug}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#8B4828] px-3 py-2 text-xs font-bold text-white hover:bg-[#72391F] transition-colors"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" /> Demo
+                      </a>
+                      {tpl.demoUrl && (
+                        <a
+                          href={tpl.demoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center rounded-xl border border-[#DECFC0] bg-white px-3 py-2 text-xs font-bold text-[#4A2F1B] hover:bg-[#FAF6EE] transition-colors"
+                        >
+                          Direct
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}

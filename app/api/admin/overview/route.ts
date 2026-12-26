@@ -19,10 +19,16 @@ export async function GET() {
 
     const admin = createAdminClient();
     const now = Date.now();
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
 
-    const [totalRes, weekRes, monthRes, orderRows, upiRows, visitRows, recent, paths] =
+    const [totalRes, todayRes, weekRes, monthRes, orderRows, upiRows, visitRows, recent, paths, authRes, invRes] =
       await Promise.all([
         admin.from("visits").select("id", { count: "exact", head: true }),
+        admin
+          .from("visits")
+          .select("id", { count: "exact", head: true })
+          .gte("created_at", todayStart.toISOString()),
         admin
           .from("visits")
           .select("id", { count: "exact", head: true })
@@ -56,6 +62,12 @@ export async function GET() {
           .select("path")
           .gte("created_at", new Date(now - 30 * 864e5).toISOString())
           .limit(3000),
+        admin.auth.admin.listUsers({ perPage: 200 }),
+        admin
+          .from("invitations")
+          .select("id, user_id, slug, template_slug, package, status, created_at, updated_at, order_id")
+          .order("created_at", { ascending: false })
+          .limit(200),
       ]);
 
     const orders = orderRows.data ?? [];
@@ -105,13 +117,22 @@ export async function GET() {
     return NextResponse.json(
       {
         totalVisits: totalRes.count ?? 0,
+        todayVisits: todayRes.count ?? 0,
         weekVisits: weekRes.count ?? 0,
         monthVisits: monthRes.count ?? 0,
         orders,
         upi: upiRows.data ?? [],
+        invitations: invRes.data ?? [],
         visits: visitRows.data ?? [],
         recent: recent.data ?? [],
         paths: paths.data ?? [],
+        authUsers: (authRes.data?.users ?? []).map((u) => ({
+          id: u.id,
+          email: (u.email || "").toLowerCase(),
+          created_at: u.created_at,
+          last_sign_in_at: u.last_sign_in_at || u.created_at,
+          email_confirmed_at: u.email_confirmed_at || null,
+        })).filter((u) => Boolean(u.email)),
         serverTime: now,
       },
       { headers: { "Cache-Control": "no-store, max-age=0" } }

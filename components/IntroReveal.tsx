@@ -28,7 +28,7 @@ export default function IntroReveal() {
     if (
       introCompletedInSpa ||
       p.startsWith("/demo/") ||
-      /^\/site-(?:10|[1-9])(?:\/|$)/.test(p) ||
+      /^\/site-(?:1[0-4]|[1-9])(?:\/|$)/.test(p) ||
       p.startsWith("/admin") ||
       p.startsWith("/dashboard")
     ) {

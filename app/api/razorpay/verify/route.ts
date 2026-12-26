@@ -4,6 +4,7 @@ import { err, rateLimit, clientIp, requireUser } from "@/lib/api-helpers";
 import { verifyRazorpaySignature } from "@/lib/razorpay";
 import { defaultContent, provisionalSlug } from "@/lib/invitation";
 import { markCouponUsed } from "@/lib/coupons";
+import { sendAdminWhatsApp } from "@/lib/admin-notify";
 
 export const runtime = "nodejs";
 
@@ -85,6 +86,10 @@ export async function POST(request: Request) {
 
   // Coupon usage counts only on successful payment.
   if (order.coupon_code) void markCouponUsed(order.coupon_code);
+
+  void sendAdminWhatsApp(
+    `New Razorpay Payment Received!\nEmail: ${user.email || "-"}\nAmount: Rs.${order.amount}\nTemplate: ${order.template_slug || "-"}\nOrder ID: ${order.id}\nAdmin: https://mehfill.in/admin`
+  );
 
   // Create or link the invitation draft to the paid order.
   let resolvedInvitationId: string | null = null;

@@ -187,8 +187,7 @@ body.mf-locked { overflow: hidden; height: 100vh; }
 .gate-bg {
   position: absolute;
   inset: 0;
-  background-size: cover;
-  background-position: center;
+  background: radial-gradient(circle at 20% 15%, #fffdf8 0%, #f7efe3 52%, #efe4d2 100%);
   animation: slowZoom 14s ease-in-out infinite alternate;
 }
 @keyframes slowZoom { from { transform: scale(1); } to { transform: scale(1.06); } }
@@ -368,9 +367,7 @@ body.mf-locked { overflow: hidden; height: 100vh; }
   padding: 84px 16px 56px;
   text-align: center;
   overflow: hidden;
-  background:
-    linear-gradient(180deg, rgba(250, 246, 240, 0.55) 0%, rgba(250, 246, 240, 0.72) 55%, rgba(250, 246, 240, 0.98) 100%),
-    url('cover.jpg') center/cover no-repeat;
+  background: radial-gradient(circle at top, #ffffff 0%, #faf6f0 55%, #f3ece1 100%);
 }
 .corner-floral {
   position: absolute;

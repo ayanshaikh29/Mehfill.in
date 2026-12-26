@@ -12,7 +12,12 @@
 import { promises as fs } from "fs";
 import path from "path";
 import { getBinding, type TemplateBinding } from "./bindings";
-import type { InvitationContent, InvitationEvent, LoveStoryMilestone } from "@/lib/invitation";
+import {
+  withPrimaryWeddingEvent,
+  type InvitationContent,
+  type InvitationEvent,
+  type LoveStoryMilestone,
+} from "@/lib/invitation";
 import { deriveInitials } from "@/lib/initials";
 import {
   MONTHS_EN,
@@ -410,10 +415,14 @@ function rewriteAssetPaths(html: string, siteDir: string): string {
 // customer's wedding date+time, so the countdown mechanics stay identical.
 function patchScript(script: string, content: InvitationContent): string {
   let out = script;
-  if (content.weddingDate) {
-    const [y, m, d] = content.weddingDate.split("-");
-    const time = content.startTime && /^\d{2}:\d{2}$/.test(content.startTime)
-      ? content.startTime + ":00"
+  const cal = parseCalendarDate(content.weddingDate);
+  if (cal) {
+    const y = String(cal.y);
+    const m = String(cal.m).padStart(2, "0");
+    const d = String(cal.d).padStart(2, "0");
+    const tm = content.startTime && /^(\d{1,2}):(\d{2})$/.exec(content.startTime.trim());
+    const time = tm
+      ? `${tm[1].padStart(2, "0")}:${tm[2]}:00`
       : "19:00:00";
     const iso = `${y}-${m}-${d}T${time}+05:30`;
     // Replace any countdown-style new Date('...') target.
@@ -622,6 +631,46 @@ function patchSite3Wedding(html: string, content: InvitationContent): string {
   }
   if (content.venueName) setSq("venue", content.venueName);
   if (content.venueAddress) setSq("city", content.venueAddress.split(/[\s,]+/)[0] || content.venueAddress);
+  return out;
+}
+
+/** site-10 keeps its content in `DEFAULT_INVITATION` inside
+ *  js/invitation-data.js, including the ceremony list at
+ *  `DEFAULT_INVITATION.event.events`. Patch that array in place so the
+ *  auto-maintained wedding ceremony (and any other customer ceremonies)
+ *  render instead of the demo Haldi / Mehndi / Reception cards. */
+function patchSite10Data(data: string, content: InvitationContent): string {
+  if (!data.includes("DEFAULT_INVITATION") || (!data.includes("MehfillSite10Data") && !data.includes("MehfillSite11Data"))) {
+    return data;
+  }
+  const named = validEvents(content.events);
+  const eventsJs = named
+    .map(
+      (e, i) =>
+        `        {
+          id: ${jsonForScript(e.id || `e${i + 1}`)},
+          tag: ${jsonForScript(i === 0 ? "Main Celebration" : "Celebration")},
+          title: ${jsonForScript(e.name)},
+          date: ${jsonForScript(e.date ? formatDayMonthYear(e.date) : "")},
+          time: ${jsonForScript(e.time ? formatTime12(e.time) : "")},
+          venue: ${jsonForScript(e.venue || "")},
+          image: "",
+          description: ${jsonForScript(e.description || "")}
+        },`
+    )
+    .join("\n");
+  let out = data.replace(
+    /(events:\s*\[)[\s\S]*?(\n\s*\])/,
+    (_m, a: string, b: string) => `${a}${eventsJs ? `\n${eventsJs}\n      ` : ""}${b}`
+  );
+  const setSite10Str = (key: string, val: string) => {
+    const re = new RegExp(`(\\b${key}:\\s*)"[^"]*"`);
+    out = out.replace(re, (_m, a: string) => `${a}${jsonForScript(val)}`);
+  };
+  setSite10Str("brideParents", (content.brideParents || "").trim());
+  setSite10Str("groomParents", (content.groomParents || "").trim());
+  setSite10Str("brideBio", (content.brideBio || "").trim());
+  setSite10Str("groomBio", (content.groomBio || "").trim());
   return out;
 }
 
@@ -976,7 +1025,8 @@ if(f && !f.dataset.__mf){
 ${waNumber ? `
 /* Ensure a WhatsApp fallback exists if the template has a contact button. */
 try{var wa=document.querySelector('a[href*="wa.me"]');if(wa&&!wa.dataset.locked){wa.href='https://wa.me/${waNumber}';}}catch(e){}` : ""}
-}catch(e){})();<\/script>`;
+}catch(e){}
+})();<\/script>`;
 }
 
 export interface PersonalizeResult {
@@ -990,6 +1040,11 @@ export async function renderPersonalizedInvitation(
 ): Promise<PersonalizeResult | null> {
   const binding = getBinding(templateSlug);
   if (!binding) return null;
+
+  // The wedding ceremony is derived from the Date & Time / Venue sections so
+  // every template always lists the main event — even older saved invitations
+  // that were created before this stayed in sync.
+  content = withPrimaryWeddingEvent(content);
 
   const { siteDir } = binding;
   let html: string;
@@ -1063,6 +1118,9 @@ export async function renderPersonalizedInvitation(
           }
           data = replaceDemoDateTokensInScript(data, binding, weddingIso);
           data = replaceDemoTimeTokens(data, startTime);
+          if (siteDir === "site-10" || siteDir === "site-11") {
+            data = patchSite10Data(data, content);
+          }
           html = html.replace(
             /<script[^>]*src="js\/invitation-data\.js"[^>]*>\s*<\/script>/i,
             () => `<script>\n${data}\n</script>`
@@ -1460,6 +1518,71 @@ export async function renderPersonalizedInvitation(
       html = html
         .replace(/(<meta name="twitter:title" content=")[^"]*(")/i, (_m, a: string, b: string) => `${a}${ogTitle}${b}`)
         .replace(/(<meta name="twitter:description" content=")[^"]*(")/i, (_m, a: string, b: string) => `${a}${ogDesc}${b}`);
+    }
+  }
+
+  // 9b. Inject customer data into site-12 / site-13 / site-14 config globals
+  //     so demo couple names, dates, venues & events never leak on customer links.
+  if (siteDir === "site-12" || siteDir === "site-13" || siteDir === "site-14") {
+    const namedEvs = validEvents(content.events);
+    const brideSafe = jsonForScript(bride || "");
+    const groomSafe = jsonForScript(groom || "");
+    const coupleSafe = jsonForScript(coupleLabel || "");
+    const dateSafe = jsonForScript(content.weddingDate ? formatDayMonthYear(content.weddingDate) : "");
+    const isoSafe = jsonForScript(content.weddingDate ? `${content.weddingDate}T${(content.startTime || "18:00").padStart(5, "0")}` : "");
+    const venueSafe = jsonForScript(content.venueName || "");
+    const addrSafe = jsonForScript(content.venueAddress || "");
+    const eventsSafe = jsonForScript(
+      namedEvs.map((e) => ({
+        name: e.name,
+        title: e.name,
+        time: e.time ? formatTime12(e.time) : "",
+        place: e.venue || content.venueName || "",
+        venue: e.venue || content.venueName || "",
+        date: e.date ? formatDayMonthYear(e.date) : (content.weddingDate ? formatDayMonthYear(content.weddingDate) : ""),
+        dateText: [e.date ? formatDayMonthYear(e.date) : (content.weddingDate ? formatDayMonthYear(content.weddingDate) : ""), e.time ? formatTime12(e.time) : ""].filter(Boolean).join(" · "),
+        icon: "mandap",
+      }))
+    );
+    const patchTag = `<script>
+(function(){try{
+  var d = window.WEDDING_DATA || window.MARATHI_DATA;
+  if(!d) return;
+  window.__MEHFILL_SITE14__ = true;
+  if(${brideSafe} && d.couple) d.couple.bride = ${brideSafe};
+  if(${groomSafe} && d.couple) d.couple.groom = ${groomSafe};
+  if(${coupleSafe}) {
+    if(d.meta && d.meta.doorBadge !== undefined) d.meta.doorBadge = ${coupleSafe};
+    if(d.meta) d.meta.pageTitle = ${coupleSafe} + " — Wedding Invitation";
+    if(d.note && d.note.signature !== undefined) d.note.signature = ${coupleSafe};
+    if(d.rsvp && d.rsvp.footerNames !== undefined) d.rsvp.footerNames = ${coupleSafe};
+  }
+  if(${dateSafe}) {
+    if(d.hero && d.hero.dateText !== undefined) d.hero.dateText = ${dateSafe};
+    if(d.couple && d.couple.dateText !== undefined) d.couple.dateText = ${dateSafe};
+    if(d.countdown && d.countdown.eyebrow !== undefined) d.countdown.eyebrow = ${dateSafe};
+  }
+  if(${isoSafe} && d.countdown) d.countdown.targetDateTime = ${isoSafe};
+  if(${venueSafe}) {
+    if(d.venue) d.venue.name = ${venueSafe};
+    if(d.hero && d.hero.cityText !== undefined && ${addrSafe}) d.hero.cityText = ${addrSafe};
+    if(d.couple && d.couple.cityText !== undefined && ${addrSafe}) d.couple.cityText = ${addrSafe};
+  }
+  var evs = ${eventsSafe};
+  if(d.eventsSection) {
+    if(Array.isArray(d.eventsSection.days)) {
+      d.eventsSection.days = evs.length ? [{ title: ${dateSafe} || "Wedding Day", events: evs }] : [];
+    } else if(Array.isArray(d.eventsSection.events)) {
+      d.eventsSection.events = evs;
+    }
+  }
+}catch(e){}})();
+</script>`;
+    if (/<script src="(?:\/site-1[234]\/)?(?:wedding|nikah|marathi)-data\.js"><\/script>/i.test(html)) {
+      html = html.replace(
+        /<script src="((?:\/site-1[234]\/)?(?:wedding|nikah|marathi)-data\.js)"><\/script>/i,
+        `<script src="$1"></script>\n${patchTag}`
+      );
     }
   }
 

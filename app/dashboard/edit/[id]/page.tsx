@@ -57,6 +57,7 @@ import {
   formatDateLong,
   formatTime12,
   isSafeHttpUrl,
+  withPrimaryWeddingEvent,
   type GalleryItem,
   type InvitationContent,
   type InvitationEvent,
@@ -92,6 +93,15 @@ type FieldKey =
   | "startTime"
   | "venueName"
   | "venueAddress";
+
+/** Fields that drive the auto-maintained wedding ceremony in the event list. */
+const PRIMARY_EVENT_FIELDS = new Set<keyof InvitationContent>([
+  "weddingDate",
+  "startTime",
+  "venueName",
+  "venueAddress",
+  "mapsUrl",
+]);
 
 /** Fields that must be filled before the invitation can be published.
  *  All 8 templates display the start time and the full address, so both are
@@ -141,7 +151,9 @@ export default function EditInvitationPage() {
   const [uploadingMusic, setUploadingMusic] = useState(false);
   const [musicRightsOk, setMusicRightsOk] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
+  const [previewBusy, setPreviewBusy] = useState(false);
   const [fullScreen, setFullScreen] = useState(false);
+  const [editorLang, setEditorLang] = useState<"en" | "mr">("mr");
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [userEmail, setUserEmail] = useState("");
@@ -220,7 +232,7 @@ export default function EditInvitationPage() {
         category: "all",
       }));
     }
-    setContent(loaded);
+    setContent(withPrimaryWeddingEvent(loaded));
     setMusicRightsOk(Boolean(loaded.musicUrl));
     if (data.invitation?.status === "published" && data.invitation?.slug && data.invitation?.isPaid) {
       setPublished({
@@ -238,7 +250,12 @@ export default function EditInvitationPage() {
   }, [load]);
 
   const set = <K extends keyof InvitationContent>(k: K, v: InvitationContent[K]) => {
-    setContent((p) => ({ ...p, [k]: v }));
+    setContent((p) => {
+      const next = { ...p, [k]: v };
+      // Keep the wedding ceremony in the Events step in sync with the
+      // Date & Time / Venue sections automatically.
+      return PRIMARY_EVENT_FIELDS.has(k) ? withPrimaryWeddingEvent(next) : next;
+    });
     // Typing in a field clears its validation error.
     if (typeof k === "string") {
       setErrors((prev) => {
@@ -371,7 +388,7 @@ export default function EditInvitationPage() {
     return () => clearTimeout(t);
   }, [customSlug, id]);
 
-  const save = async (nextStep?: StepId) => {
+  const save = async (nextStep?: StepId, opts?: { silent?: boolean }) => {
     // Advancing to the next step requires the CURRENT step to be complete.
     // Manual "Save" (no nextStep) never blocks — drafts may be incomplete.
     if (nextStep) {
@@ -383,7 +400,7 @@ export default function EditInvitationPage() {
       }
     }
     savingRef.current = true;
-    setSaving(true);
+    if (!opts?.silent) setSaving(true);
     setErr("");
     try {
       const payload: { content: InvitationContent; slug?: string } = { content };
@@ -405,7 +422,7 @@ export default function EditInvitationPage() {
       setSaveState("error");
     } finally {
       savingRef.current = false;
-      setSaving(false);
+      if (!opts?.silent) setSaving(false);
     }
   };
 
@@ -463,17 +480,24 @@ export default function EditInvitationPage() {
     };
   }, [id, invitation?.template_slug, step, saveState, err]);
 
-  // Load Razorpay script dynamically
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const existing = document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
-    if (!existing) {
+  const ensureRazorpay = (): Promise<boolean> => {
+    if (typeof window === "undefined") return Promise.resolve(false);
+    if (window.Razorpay) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      const existing = document.querySelector<HTMLScriptElement>('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
+      if (existing) {
+        existing.addEventListener("load", () => resolve(Boolean(window.Razorpay)), { once: true });
+        existing.addEventListener("error", () => resolve(false), { once: true });
+        return;
+      }
       const s = document.createElement("script");
       s.src = "https://checkout.razorpay.com/v1/checkout.js";
       s.async = true;
+      s.onload = () => resolve(Boolean(window.Razorpay));
+      s.onerror = () => resolve(false);
       document.body.appendChild(s);
-    }
-  }, []);
+    });
+  };
 
   const handleDeleteInvitation = async () => {
     setDeleteModal((p) => ({ ...p, busy: true, error: "" }));
@@ -584,7 +608,8 @@ export default function EditInvitationPage() {
         return;
       }
 
-      if (!window.Razorpay) {
+      const rzpReady = await ensureRazorpay();
+      if (!rzpReady || !window.Razorpay) {
         router.push(`/checkout?template=${tmpl}&package=${pkg}&invitationId=${id}`);
         return;
       }
@@ -758,8 +783,14 @@ export default function EditInvitationPage() {
   };
 
   const openPreview = async () => {
-    await save();
-    setPreviewMode(true);
+    if (previewBusy) return;
+    setPreviewBusy(true);
+    try {
+      await save(undefined, { silent: true });
+      setPreviewMode(true);
+    } finally {
+      setPreviewBusy(false);
+    }
   };
 
   const removeMusic = async () => {
@@ -907,12 +938,30 @@ export default function EditInvitationPage() {
             <span className="hidden sm:inline-block rounded-full bg-[#FAF6EE] px-3 py-1 text-[11px] font-bold tracking-wide uppercase text-[#8B4828] border border-[#DECFC0]/60">
               {template.name} · {invitation.package}
             </span>
+            {invitation.template_slug === "marathi-rajwada-lagna" && (
+              <div className="inline-flex rounded-full border border-[#DECFC0] bg-white p-0.5 text-[11px] font-bold">
+                <button
+                  type="button"
+                  onClick={() => setEditorLang("en")}
+                  className={`rounded-full px-2.5 py-1 transition-colors ${editorLang === "en" ? "bg-[#8B4828] text-white" : "text-[#695343]"}`}
+                >
+                  EN
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditorLang("mr")}
+                  className={`rounded-full px-2.5 py-1 transition-colors ${editorLang === "mr" ? "bg-[#8B4828] text-white" : "text-[#695343]"}`}
+                >
+                  मराठी
+                </button>
+              </div>
+            )}
             <button
               onClick={openPreview}
-              disabled={saving}
+              disabled={previewBusy}
               className="inline-flex items-center gap-1.5 rounded-xl border border-[#DECFC0] bg-white/80 px-4 py-2 text-xs font-bold text-[#4A2F1B] hover:bg-white transition-all disabled:opacity-50"
             >
-              <Eye className="h-3.5 w-3.5 text-[#8B4828]" /> Preview
+              {previewBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin text-[#8B4828]" /> : <Eye className="h-3.5 w-3.5 text-[#8B4828]" />} Preview
             </button>
             <button
               onClick={() => save()}
@@ -946,7 +995,9 @@ export default function EditInvitationPage() {
                   : "bg-white/70 border-[#DECFC0] text-[#7A6353] hover:border-[#8B4828]"
               }`}
             >
-              {i + 1}. {s.label}
+              {i + 1}. {invitation.template_slug === "marathi-rajwada-lagna" && editorLang === "mr"
+                ? ({ couple: "वधू-वर", date: "तारीख व वेळ", venue: "ठिकाण", events: "कार्यक्रम", photos: "फोटो", story: "कथा", music: "संगीत", rsvp: "उपस्थिती (RSVP)", publish: "प्रसिद्ध करा" } as Record<string, string>)[s.id] || s.label
+                : s.label}
             </button>
           ))}
         </div>
@@ -1468,7 +1519,9 @@ export default function EditInvitationPage() {
                 <div className="mt-3.5 flex items-start gap-2 rounded-xl bg-[#FAF6EE] border border-[#EBE0D3] p-2.5 text-[11px] text-[#7A6353]">
                   <Info className="h-4 w-4 text-[#8B4828] shrink-0 mt-0.5" />
                   <span>
-                    <b>Note:</b> The venue &amp; timings of your <b>Primary Event</b> (Event 1) will be featured on the cover page of your invitation.
+                    <b>Note:</b> Your <b>Wedding Ceremony</b> is added automatically from the
+                    Date &amp; Time and Venue sections. Its venue &amp; timings are featured on
+                    the cover page of your invitation.
                   </span>
                 </div>
               </div>
@@ -1914,18 +1967,18 @@ export default function EditInvitationPage() {
                   <div className="mt-6 flex flex-wrap gap-3">
                     <button
                       onClick={openPreview}
-                      disabled={saving}
+                      disabled={previewBusy}
                       className="inline-flex items-center gap-2 rounded-xl border border-[#DECFC0] bg-white px-6 py-3 text-xs sm:text-sm font-bold text-[#4A2F1B] hover:bg-[#FAF6EE] disabled:opacity-50"
                     >
-                      <Eye className="h-4 w-4 text-[#8B4828]" /> Full Live Preview
+                      {previewBusy ? <Loader2 className="h-4 w-4 animate-spin text-[#8B4828]" /> : <Eye className="h-4 w-4 text-[#8B4828]" />} Full Live Preview
                     </button>
 
                     <button
                       onClick={publishWithPayment}
-                      disabled={saving || paying}
+                      disabled={paying}
                       className="inline-flex items-center gap-2 rounded-xl bg-[#8B4828] px-8 py-3 text-xs sm:text-sm font-bold text-white shadow-md hover:bg-[#72391F] transition-all disabled:opacity-50"
                     >
-                      {saving || paying ? (
+                      {paying ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
                         <CreditCard className="h-4 w-4" />

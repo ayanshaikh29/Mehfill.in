@@ -23,6 +23,7 @@ const SLUGS = [
   "royal-marigold",
   "luxury-ivory-reception",
   "royal-floral-garden",
+  "minimalist-ivory-union",
 ];
 
 const DEMO_COUPLE = ["Hamza", "Maryam", "Arham", "Zoya", "Rehan", "Ishita", "Aarav", "Kiara", "Ananya", "Kabir"];
@@ -105,6 +106,21 @@ async function main() {
     }
     const html = stripScripts(res.html);
     const problems = [];
+
+    // 0. Every inlined script block must parse. A single stray brace in the
+    //    runtime override aborts the whole interactive layer, so the guest can
+    //    never tap-to-open the invitation.
+    const scriptBlocks = html.match(/<script([^>]*)>([\s\S]*?)<\/script>/gi) || [];
+    for (const block of scriptBlocks) {
+      if (/\bsrc=/.test(block)) continue;
+      const open = /^<script[^>]*>/i.exec(block);
+      const code = block.slice(open ? open[0].length : 0, -"</script>".length);
+      try {
+        new Function(code);
+      } catch (e) {
+        problems.push(`inline script syntax error: ${e.message}`);
+      }
+    }
 
     // 1. Customer data present.
     for (const need of ["Priya", "Rohan", "Sunrise Palace"]) {
