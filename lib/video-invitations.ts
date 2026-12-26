@@ -79,4 +79,13 @@ export const VIDEO_INVITATIONS: VideoInvitationItem[] = [
     poster: "/videos/vid-6-poster.jpg",
     videoUrl: "/videos/vid-6.mp4",
   },
+  {
+    id: "vid-8",
+    title: "Emerald & Brown Illustrated Invite",
+    occasion: "Wedding · Shaadi",
+    tagline: "Illustrated Indian Wedding Video Invite",
+    duration: "0:30",
+    poster: "/videos/vid-8-poster.jpg",
+    videoUrl: "/videos/vid-8.mp4",
+  },
 ];

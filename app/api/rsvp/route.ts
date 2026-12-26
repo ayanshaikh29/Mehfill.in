@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { sendAdminWhatsApp } from "@/lib/admin-notify";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { err, rateLimit, clientIp, sanitize } from "@/lib/api-helpers";
 
@@ -88,6 +89,10 @@ export async function POST(request: Request) {
     message: message || null,
   });
   if (error) return err("Could not save your RSVP. Please try again.", 500);
+
+  void sendAdminWhatsApp(
+    `New RSVP Received!\nGuest: ${guestName} (${guestCount} guests)\nStatus: ${attending}\nInvite: https://mehfill.in/i/${slug}`
+  );
 
   return NextResponse.json({ ok: true });
 }

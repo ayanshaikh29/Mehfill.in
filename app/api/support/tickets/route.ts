@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { sendAdminWhatsApp } from "@/lib/admin-notify";
 import { clientIp, err, rateLimit, requireUser } from "@/lib/api-helpers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { cleanText, createTicket, getOrCreateConversation } from "@/lib/support/tickets";
@@ -94,6 +95,9 @@ export async function POST(request: Request) {
       screenshot,
       context,
     });
+    void sendAdminWhatsApp(
+      `New Support Ticket!\nUser: ${user?.email || "Guest"}\nTemplate: ${context.templateSlug || "-"}\nIssue: ${description.slice(0, 220)}\nAdmin: https://mehfill.in/admin/support`
+    );
     return NextResponse.json({
       ok: true,
       ...result,

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { sendAdminWhatsApp } from "@/lib/admin-notify";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { err, rateLimit, clientIp, requireUser } from "@/lib/api-helpers";
 import { createRazorpayOrder, isRazorpayConfigured } from "@/lib/razorpay";
@@ -180,6 +181,10 @@ export async function POST(request: Request) {
     if (insertErr) {
       return err("Could not create your order. Please try again.", 500);
     }
+
+    void sendAdminWhatsApp(
+      `Checkout Started (Pending Payment)\nEmail: ${user.email || "-"}\nAmount: Rs.${payable}\nTemplate: ${template.name}\nPlan: ${plan.name}\nAdmin: https://mehfill.in/admin`
+    );
 
     return NextResponse.json({
       ok: true,

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { sendAdminWhatsApp } from "@/lib/admin-notify";
 
 const confirmLimit = new Map<string, { count: number; resetAt: number }>();
 
@@ -44,6 +45,11 @@ export async function POST(request: Request) {
 
     const { error } = await admin.auth.admin.updateUserById(userId, { email_confirm: true });
     if (error) return NextResponse.json({ error: "Confirm failed." }, { status: 500 });
+
+    void sendAdminWhatsApp(
+      `New Customer Account Created!\nEmail: ${userData.user.email || "-"}\nTime: ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}\nAdmin: https://mehfill.in/admin`
+    );
+
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "Something went wrong." }, { status: 500 });

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { sendAdminWhatsApp } from "@/lib/admin-notify";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { err, rateLimit, clientIp, requireUser } from "@/lib/api-helpers";
 import { isValidContent, isProvisionalSlug, generateSlug, validateForPublish } from "@/lib/invitation";
@@ -107,6 +108,10 @@ export async function POST(request: Request, ctx: Ctx) {
     .eq("id", id);
 
   if (error) return err("Could not publish. Please try again.", 500);
+
+  void sendAdminWhatsApp(
+    `Invitation Published Live!\nCouple: ${c.brideName} & ${c.groomName}\nTemplate: ${invitation.template_slug}\nLive URL: https://mehfill.in/i/${slug}`
+  );
 
   return NextResponse.json({
     ok: true,

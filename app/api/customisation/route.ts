@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { sendAdminWhatsApp } from "@/lib/admin-notify";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { err, rateLimit, clientIp, requireUser, sanitize } from "@/lib/api-helpers";
 
@@ -68,6 +69,10 @@ export async function POST(request: Request) {
     .select("id, status, created_at")
     .single();
   if (error) return err("Could not submit your brief. Please try again.", 500);
+
+  void sendAdminWhatsApp(
+    `New Premium Customisation Brief!\nUser: ${user.email || "-"}\nBrief: ${brief.slice(0, 220)}\nAdmin: https://mehfill.in/admin`
+  );
 
   return NextResponse.json({ ok: true, request: data });
 }
