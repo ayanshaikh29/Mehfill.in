@@ -8,6 +8,7 @@ import VisitTracker from "@/components/VisitTracker";
 import LaunchGate from "@/components/LaunchGate";
 import PostLaunch from "@/components/PostLaunch";
 import CookieNotice from "@/components/CookieNotice";
+import NewYearCelebration from "@/components/NewYearCelebration";
 import I18nProvider from "@/components/i18n/I18nProvider";
 import CurrencyProvider from "@/components/i18n/CurrencyProvider";
 import Script from "next/script";
@@ -224,6 +225,7 @@ export default function RootLayout({
             </LaunchGate>
             <CookieNotice />
             <PostLaunch>
+              <NewYearCelebration />
               <WhatsAppFloat />
               <SupportWidget />
             </PostLaunch>

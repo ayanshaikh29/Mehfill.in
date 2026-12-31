@@ -13,6 +13,10 @@ export interface CouponResult {
   };
 }
 
+// Built-in New Year 2027 offer — auto-expires after 15 days.
+const NEWYEAR_CODE = "NEWYEAR";
+const NEWYEAR_EXPIRES_AT = new Date("2027-01-16T23:59:59+05:30").getTime();
+
 // Shared server-side coupon validation (service role — coupons table is
 // not browser-readable). Returns the discount for a given order amount.
 export async function validateCoupon(
@@ -21,6 +25,26 @@ export async function validateCoupon(
 ): Promise<CouponResult> {
   const code = sanitize(rawCode || "", 40).toUpperCase();
   if (!code) return { ok: false, error: "Enter a coupon code." };
+
+  if (code === NEWYEAR_CODE) {
+    if (Date.now() > NEWYEAR_EXPIRES_AT) {
+      return { ok: false, error: "The New Year offer has expired." };
+    }
+    const discountAmount = Math.min(
+      Math.round((amountRupees * 20) / 100),
+      amountRupees
+    );
+    return {
+      ok: true,
+      coupon: {
+        id: 0,
+        code: NEWYEAR_CODE,
+        discountType: "percent",
+        discountValue: 20,
+        discountAmount,
+      },
+    };
+  }
 
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return { ok: false, error: "Coupons are not available right now." };
