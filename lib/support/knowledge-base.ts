@@ -59,9 +59,9 @@ const DOCS: KnowledgeDoc[] = [
     title: "Choosing a template and starting an invitation",
     category: "templates",
     keywords: ["template", "design", "choose", "select", "nikah", "emerald", "browse", "gallery", "start"],
-    body: `Templates live at /templates and in the homepage gallery. 8 designs are available:
+    body: `Templates live at /templates and in the homepage gallery. All ${CATALOG.length} designs are available (including royal door-reveal, Nikah, Marathi Wada, minimalist, floral and video invitation templates):
 ${"{{TEMPLATES}}"}
-Each card has "Preview Demo" (opens the live demo site) and "Choose This Template" (starts your draft with that design). Your selection is saved to the invitation record itself — the design cannot silently change to another template. If you already have an unfinished draft for the same design, "Continue with This Design" resumes it instead of creating a duplicate.`,
+Each card has "Demo" / "Preview Demo" (opens the live interactive demo site) and "Buy Now" / "Choose This Template" (starts your draft with that design). Your selection is saved to the invitation record itself — the design cannot silently change to another template. If you already have an unfinished draft for the same design, "Continue with This Design" resumes it instead of creating a duplicate.`,
   },
   {
     id: "kb-editor-steps",
@@ -116,13 +116,48 @@ Publish: step 9 → required details must be complete (bride, groom, date, start
 You can change the custom URL in step 1 (must be unique, 3–50 characters).`,
   },
   {
+    id: "kb-new-year-offer",
+    title: "Happy New Year 2027 Offer — NEWYEAR 20% OFF Coupon",
+    category: "payments",
+    keywords: ["new", "year", "2027", "coupon", "code", "offer", "discount", "promo", "newyear", "sale", "off"],
+    body: `Mehfill.in is running a limited-time **Happy New Year 2027 Offer**!
+- Coupon code: **NEWYEAR**
+- Discount: **Flat 20% OFF** on digital invitations at checkout.
+- How to use: Enter **NEWYEAR** in the coupon box on the checkout page (or copy it from the festive top banner / New Year popup).
+- Valid until: **16 January 2027, 11:59 PM IST** (auto-expires automatically after 15 days).
+Tap anywhere on the website to pop celebratory 2027 crackers!`,
+  },
+  {
+    id: "kb-video-and-new-templates",
+    title: "Video Invitations & New Door-Reveal Templates",
+    category: "templates",
+    keywords: ["video", "mp4", "door", "marathi", "rajwada", "nikah", "heritage", "kesar", "mahal", "emerald", "walima", "ivory", "floral"],
+    body: `Mehfill.in now offers both **Interactive Website Invitations** and **Video Invitation Templates**:
+- **New animated door-reveal templates**: *Emerald Nikah & Walima*, *Kesar Mahal Heritage*, *Nikah Heritage*, and *Marathi Rajwada Lagna* (supports both English & Marathi editor options).
+- **Video Invitations**: Browse the Video Invitations section on /templates to preview and order mobile-ready WhatsApp wedding videos.
+- Every template supports mobile-friendly viewing, live countdown timer, event details, Google Maps venue link, and RSVP (where applicable).`,
+  },
+  {
+    id: "kb-reviews",
+    title: "How to write a review on Mehfill.in",
+    category: "product",
+    keywords: ["review", "feedback", "rating", "stars", "experience", "testimonial"],
+    body: `Visitors and customers can share their experience using the **"Write a Review"** option on Mehfill.in:
+- Rate your experience and write a short review.
+- Reviews are saved directly to our platform and sent to the Mehfill team so we can keep improving our designs and support.`,
+  },
+  {
     id: "kb-pricing-payments",
     title: "Packages, pricing and payment methods",
     category: "payments",
     keywords: ["price", "pricing", "cost", "plan", "package", "₹", "rate", "charge", "payment", "pay", "upi", "razorpay", "card"],
     body: `Current packages (all billing happens in INR):
 ${"{{PRICING}}"}
-Payment methods: UPI (manual — pay, submit the form/screenshot, owner verifies within a few hours) and online card/net-banking/wallets via Razorpay when configured. 100% discount coupons activate instantly. Publishing requires a VERIFIED payment — an invitation never goes live without it. Payment status shows on the dashboard (paid / pending verification).`,
+Payment methods:
+- **Razorpay** (cards/UPI/net-banking/wallets): Instant live invitation link immediately after successful payment.
+- **UPI QR Code** (manual fallback): Scan the QR code, pay, and upload your payment screenshot — it is shared with the admin on WhatsApp for verification, and once approved your live digital invitation link unlocks automatically.
+- **Coupons**: 100% discount coupons activate instantly. Use **NEWYEAR** for **flat 20% OFF** (valid until 16 Jan 2027).
+Publishing requires a VERIFIED payment — an invitation never goes live without it. Payment status shows on the dashboard (paid / pending verification).`,
   },
   {
     id: "kb-payment-trouble",
