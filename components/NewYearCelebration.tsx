@@ -116,11 +116,6 @@ export default function NewYearCelebration() {
       triggerPopup();
     }
 
-    const onPointerDown = (e: PointerEvent) => {
-      burst(e.clientX, e.clientY, true);
-    };
-    window.addEventListener("pointerdown", onPointerDown, { passive: true });
-
     const timer = window.setInterval(() => {
       if (particles.length < 90) {
         burst(
@@ -157,7 +152,6 @@ export default function NewYearCelebration() {
       cancelAnimationFrame(raf);
       window.clearInterval(timer);
       window.removeEventListener("resize", resize);
-      window.removeEventListener("pointerdown", onPointerDown);
       if (popupTimerRef.current) window.clearTimeout(popupTimerRef.current);
       burstRef.current = null;
     };
@@ -207,7 +201,7 @@ export default function NewYearCelebration() {
               Happy New Year <span className="text-[#F5C542]">2027</span>
             </h3>
             <p className="mt-1.5 text-xs text-[#FAF3E0]/85">
-              Tap anywhere to pop crackers! Celebrate with <strong className="text-white">Flat 20% OFF</strong> on all invitations.
+              Celebrate the New Year with <strong className="text-white">Flat 20% OFF</strong> on all invitations.
             </p>
             <button
               type="button"
