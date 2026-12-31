@@ -104,7 +104,10 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-5 md:pt-4">
+      <header
+        style={{ top: "var(--ny-banner-h, 0px)" }}
+        className="fixed inset-x-0 z-50 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] transition-[top] duration-300 md:px-5 md:pt-4"
+      >
         <motion.nav
           initial={{ y: -24, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}

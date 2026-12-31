@@ -342,6 +342,32 @@ function CheckoutInner() {
           </div>
 
           <div className="border-t hairline px-5 py-4 space-y-3">
+            {/* New Year 2027 Promo Strip (auto-expires Jan 16, 2027) */}
+            {!coupon && Date.now() <= new Date("2027-01-16T23:59:59+05:30").getTime() && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#D4AF37]/50 bg-gradient-to-r from-[#241118] via-[#5A1826] to-[#241118] px-3.5 py-2.5 text-[#FAF3E0]">
+                <div className="flex items-center gap-2 text-xs">
+                  <Sparkles className="h-4 w-4 shrink-0 text-[#F5C542]" />
+                  <span>
+                    <strong className="text-[#F5C542]">Happy New Year 2027!</strong> Flat{" "}
+                    <strong className="text-white">20% OFF</strong> — code{" "}
+                    <strong className="tracking-wider text-[#F5C542]">NEWYEAR</strong>
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText("NEWYEAR").catch(() => {});
+                      setCouponInput("NEWYEAR");
+                      setCouponErr("");
+                    }}
+                    className="inline-flex items-center gap-1 rounded-full bg-[#F5C542] px-3 py-1 text-[11px] font-extrabold tracking-wider text-[#241118] hover:bg-[#FFD97D] transition-colors cursor-pointer"
+                  >
+                    Copy & Use NEWYEAR
+                  </button>
+                </div>
+              </div>
+            )}
             {/* Coupon */}
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
               {coupon ? (

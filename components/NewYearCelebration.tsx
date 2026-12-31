@@ -42,6 +42,14 @@ export default function NewYearCelebration() {
   }, [isExcluded]);
 
   useEffect(() => {
+    const showBanner = active && !isExcluded && bannerOpen;
+    document.documentElement.style.setProperty("--ny-banner-h", showBanner ? "36px" : "0px");
+    return () => {
+      document.documentElement.style.setProperty("--ny-banner-h", "0px");
+    };
+  }, [active, isExcluded, bannerOpen]);
+
+  useEffect(() => {
     if (!active || !canvasRef.current) return;
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
