@@ -221,7 +221,7 @@ export default function Hero() {
       {/* Marquee ticker with wedding season occasions */}
       <div className="relative mt-12 md:mt-14 border-y hairline bg-gradient-to-r from-cream/70 via-champagne/10 to-cream/70 py-3.5 overflow-hidden">
         <div className="marquee-track flex w-max whitespace-nowrap gap-10 font-serif text-lg md:text-xl italic text-charcoal/70">
-          {Array(2).fill(["✦ Shubh Vivah", "Video Invitations", "Nikah & Walima", "Haldi & Mehndi", "Sangeet Night", "Royal Baraat", "Anand Karaj", "Ring Ceremony", "Grand Reception", "Shaadi Season 2026"].join("  •  ")).map((s, i) => (
+          {Array(2).fill(["✦ Shubh Vivah", "Video Invitations", "Nikah & Walima", "Haldi & Mehndi", "Sangeet Night", "Royal Baraat", "Anand Karaj", "Ring Ceremony", "Grand Reception", "Shaadi Season 2027"].join("  •  ")).map((s, i) => (
             <span key={i} className="pr-10">{s}  • </span>
           ))}
         </div>

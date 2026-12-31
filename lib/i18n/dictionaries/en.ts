@@ -21,7 +21,7 @@ export const en = {
     signOut: "Sign out",
   },
   hero: {
-    badge: "WEDDING SEASON 2026 • DIGITAL INVITATIONS",
+    badge: "WEDDING SEASON 2027 • DIGITAL INVITATIONS",
     l1: "Your Invitation.",
     l2: "Your Story.",
     l3: "Beautifully Online.",
@@ -337,7 +337,7 @@ export const en = {
     refunds: "Refund Policy",
     cookies: "Cookie Policy",
     cookieSettings: "Cookie Settings",
-    rights: "© 2026 Mehfill.in. All rights reserved.",
+    rights: "© 2027 Mehfill.in. All rights reserved.",
     createLine: "Create. Invite. Celebrate.",
   },
   common: {

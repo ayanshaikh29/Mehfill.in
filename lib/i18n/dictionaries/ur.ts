@@ -333,7 +333,7 @@ export const ur = {
     refunds: "ريفند پالسي",
     cookies: "کوکي پالسي",
     cookieSettings: "کوکي سيټنگز",
-    rights: "© 2026 Mehfill.in. جمله حقوق محفوظ هين؟",
+    rights: "© 2027 Mehfill.in. جمله حقوق محفوظ هين؟",
     createLine: "بنائين؟ بلائين؟ جشن منائين؟"
   },
   common: {

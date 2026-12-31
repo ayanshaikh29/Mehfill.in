@@ -333,7 +333,7 @@ export const mr = {
     refunds: "परतावा धोरण",
     cookies: "कुकी धोरण",
     cookieSettings: "कुकी सेटिंग्ज",
-    rights: "© 2026 Mehfill.in. सर्व हक्क राखीव.",
+    rights: "© 2027 Mehfill.in. सर्व हक्क राखीव.",
     createLine: "बनवा. निमंत्रित करा. साजरे करा."
   },
   common: {

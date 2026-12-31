@@ -333,7 +333,7 @@ export const hi = {
     refunds: "रिफंड नीति",
     cookies: "कुकी नीति",
     cookieSettings: "कुकी सेटिंग्स",
-    rights: "© 2026 Mehfill.in. सर्वाधिकार सुरक्षित।",
+    rights: "© 2027 Mehfill.in. सर्वाधिकार सुरक्षित।",
     createLine: "बनाएँ। आमंत्रित करेँ। जश्न मनाएँ।"
   },
   common: {
